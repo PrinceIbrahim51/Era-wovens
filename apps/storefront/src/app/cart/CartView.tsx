@@ -186,6 +186,8 @@ export function useStoreItems(skus: string[]) {
   const key = skus.join(',');
   const [items, setItems] = useState<Record<string, StoreItem> | null>(null);
   const [orderMinimum, setOrderMinimum] = useState(1);
+  const [deliveryPaise, setDeliveryPaise] = useState(0);
+  const [paymentMethods, setPaymentMethods] = useState<('UPI' | 'COD')[]>([]); // empty until loaded
   const [error, setError] = useState(false);
   useEffect(() => {
     if (!key) { setItems({}); return; }
@@ -193,15 +195,17 @@ export function useStoreItems(skus: string[]) {
     setError(false);
     fetch(`/api/store/products?skus=${encodeURIComponent(key)}`, { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((d: { items: StoreItem[]; orderMinimumUnits?: number }) => {
+      .then((d: { items: StoreItem[]; orderMinimumUnits?: number; deliveryChargePaise?: number; paymentMethods?: ('UPI' | 'COD')[] }) => {
         if (!live) return;
         setItems(Object.fromEntries(d.items.map((i) => [i.sku, i])));
         setOrderMinimum(d.orderMinimumUnits ?? 1);
+        setDeliveryPaise(d.deliveryChargePaise ?? 0);
+        setPaymentMethods(d.paymentMethods?.length ? d.paymentMethods : ['COD']);
       })
       .catch(() => { if (live) setError(true); });
     return () => { live = false; };
   }, [key]);
-  return { items, error, orderMinimum };
+  return { items, error, orderMinimum, deliveryPaise, paymentMethods };
 }
 
 /** Progress towards the order-wide minimum (e.g. 10 sarees, any designs). */
@@ -231,7 +235,7 @@ export function lineIssue(item: StoreItem | undefined, quantity: number): string
 
 export function CartView() {
   const cart = useLocalCart();
-  const { items, error, orderMinimum } = useStoreItems(cart.items.map((i) => i.sku));
+  const { items, error, orderMinimum, deliveryPaise } = useStoreItems(cart.items.map((i) => i.sku));
 
   if (!cart.ready || (cart.items.length > 0 && !items && !error)) {
     return (
@@ -302,9 +306,10 @@ export function CartView() {
           <MinimumProgress units={cart.units} minimum={orderMinimum} />
           <dl className="mt-5 space-y-2 text-sm">
             <div className="flex justify-between"><dt>Subtotal ({cart.units} {cart.units === 1 ? 'piece' : 'pieces'})</dt><dd className="font-semibold">{formatPaise(subtotal)}</dd></div>
-            <div className="flex justify-between text-muted"><dt>Shipping</dt><dd>Confirmed on WhatsApp</dd></div>
+            <div className="flex justify-between"><dt>Delivery</dt><dd>{formatPaise(deliveryPaise)}</dd></div>
+            <div className="flex justify-between border-t border-line pt-2 text-base font-semibold"><dt>Total</dt><dd>{formatPaise(subtotal + deliveryPaise)}</dd></div>
           </dl>
-          <p className="mt-3 text-xs text-muted">No payment is taken online. After you order, Era Wovens confirms availability, delivery charges and payment with you on WhatsApp.</p>
+          <p className="mt-3 text-xs text-muted">Pay by UPI or cash on delivery — you choose on the next step.</p>
           {ready ? <Link href="/order" className="btn-primary mt-6 w-full">Order now</Link> : <button className="btn-primary mt-6 w-full" disabled>Order now</button>}
           {!ready && !error && lines.some((l) => l.issue) && <p className="mt-2 text-xs text-danger">Resolve the highlighted items to continue.</p>}
         </aside>

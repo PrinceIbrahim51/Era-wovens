@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
 import { emailOwner, formsubmitRelay, orderText, ownerConfig, whatsappUrl, type Customer, type OrderSummary, type PricedLine } from '@/lib/order-notify';
 import { findSku, orderMinimumUnits } from '@/lib/static-catalog';
+import { deliveryChargePaise, paymentMethods, upiPayment, type PaymentMethod } from '@/lib/store-settings';
 
 /**
  * Order-now: prices the bag from the server-side catalogue, emails the order to the owner and returns a
@@ -69,6 +70,14 @@ export async function POST(req: NextRequest) {
   if (!/^[1-9]\d{5}$/.test(customer.pincode)) fields.pincode = 'Enter a valid 6-digit PIN code.';
   if (Object.keys(fields).length) return problem(400, 'VALIDATION_FAILED', 'Please check the highlighted fields.', { fields });
 
+  // ---- payment method
+  const paymentMethod = str(body.paymentMethod, 10).toUpperCase() as PaymentMethod;
+  if (!paymentMethods().includes(paymentMethod)) {
+    return problem(422, 'PAYMENT_METHOD_UNAVAILABLE', paymentMethod === 'UPI'
+      ? 'Online payment is not available right now. Please choose cash on delivery.'
+      : 'Please choose a payment method.');
+  }
+
   // ---- items, priced from the catalogue
   const rawItems = Array.isArray(body.items) ? body.items.slice(0, 50) : [];
   if (!rawItems.length) return problem(422, 'EMPTY_CART', 'Your bag is empty.');
@@ -105,21 +114,33 @@ export async function POST(req: NextRequest) {
     lines,
     units: lines.reduce((n, l) => n + l.quantity, 0),
     subtotalPaise: lines.reduce((n, l) => n + l.lineTotalPaise, 0),
+    deliveryPaise: deliveryChargePaise(),
+    totalPaise: 0,
+    paymentMethod,
     customer,
   };
+  order.totalPaise = order.subtotalPaise + order.deliveryPaise;
 
   over(placed, ip, 5, true);
   // Resend (server-side) only if a key is configured; otherwise the browser relays via FormSubmit.
   const relay = cfg.resendKey ? null : formsubmitRelay(order);
   const emailStatus = cfg.resendKey ? await emailOwner(order) : relay ? 'relay' : 'not_configured';
   const text = orderText(order);
-  console.info(`Order ${order.reference}: ${order.units} pcs, email=${emailStatus}, whatsapp=${cfg.whatsapp ? 'link' : 'not_configured'}`);
+  const upi = paymentMethod === 'UPI' ? await upiPayment(order.totalPaise, order.reference) : null;
+  console.info(`Order ${order.reference}: ${order.units} pcs, ${paymentMethod}, email=${emailStatus}, whatsapp=${cfg.whatsapp ? 'link' : 'not_configured'}`);
   return NextResponse.json({
     reference: order.reference,
     units: order.units,
     subtotalPaise: order.subtotalPaise,
+    deliveryPaise: order.deliveryPaise,
+    totalPaise: order.totalPaise,
+    paymentMethod,
     emailStatus,
     emailRelay: relay,
-    whatsappUrl: cfg.whatsapp ? whatsappUrl(cfg.whatsapp, text) : null,
+    // COD: open WhatsApp straight away. UPI: the customer sends it after paying (with the UTR).
+    whatsappUrl: cfg.whatsapp && paymentMethod === 'COD' ? whatsappUrl(cfg.whatsapp, text) : null,
+    whatsappNumber: cfg.whatsapp,
+    whatsappText: text,
+    upi,
   }, { status: 201, headers: { 'Cache-Control': 'no-store' } });
 }

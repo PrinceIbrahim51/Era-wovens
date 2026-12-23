@@ -72,7 +72,7 @@ export function ProductDetail({ product, initialSku, orderMinimum = 1 }: { produ
         <h1 className="mt-2 font-display text-4xl leading-tight text-plum sm:text-5xl">{product.name}</h1>
         <p className="mt-4 text-2xl font-semibold text-charcoal">{formatPaise(unitPrice)}<span className="text-base font-normal text-muted"> / piece</span></p>
         {/* LEGACY (disabled 2026-12-23): <p className="text-sm text-muted">Inclusive of GST. Shipping calculated at checkout.</p> */}
-        <p className="text-sm text-muted">{minQty > 1 ? `Minimum ${minQty} pieces of this design. ` : ''}{orderMinimum > 1 ? `Minimum order ${orderMinimum} sarees — mix any designs and colours. ` : ''}Shipping and final total are confirmed with you on WhatsApp.</p>
+        <p className="text-sm text-muted">{minQty > 1 ? `Minimum ${minQty} pieces of this design. ` : ''}{orderMinimum > 1 ? `Minimum order ${orderMinimum} sarees — mix any designs and colours. ` : ''}₹50 delivery per order. Pay by UPI or cash on delivery.</p>
 
         <dl className="mt-6 grid grid-cols-3 gap-3 text-sm">
           {[['Fabric', product.fabric], ['Craft', product.craft], ['Occasion', product.occasion]].map(([k, val]) => (
@@ -135,7 +135,7 @@ export function ProductDetail({ product, initialSku, orderMinimum = 1 }: { produ
         <div className="mt-8 flex items-start gap-3 rounded-xl bg-ivory-deep px-4 py-3.5 text-sm">
           <TruckIcon className="mt-0.5 shrink-0 text-gold-deep" />
           {/* LEGACY (disabled 2026-12-23): <p>Free shipping on orders over ₹2,999. Cash on delivery available on eligible PIN codes and order values.</p> */}
-          <p>Order online in a minute — we call or WhatsApp you to confirm availability, delivery charges and payment before dispatch.</p>
+          <p>Flat ₹50 delivery per order. Pay online by UPI or in cash on delivery — your choice at checkout.</p>
         </div>
 
         <div className="mt-8 divide-y divide-line border-y border-line">

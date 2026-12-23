@@ -79,6 +79,11 @@ Set these in the Vercel project (Settings → Environment Variables, Production 
 | `OWNER_WHATSAPP_NUMBER` | `919876543210` | Country code + number, digits only |
 | `OWNER_FORMSUBMIT_ID` | `a1b2c3d4…` | Optional: the random ID FormSubmit emails after activation; hides the address from the page |
 | `RESEND_API_KEY` | `re_…` | Optional: send email server-side via Resend instead of FormSubmit |
+| `OWNER_UPI_ID` | `erawovens@okaxis` | UPI ID that receives online payments. Online payment is offered only when set. Prefer a **business/merchant** UPI ID — some apps limit pay-links to personal IDs |
+| `OWNER_UPI_NAME` | `Era Wovens` | Optional payee name shown in the UPI app |
+| `DELIVERY_CHARGE_RUPEES` | `50` | Optional flat delivery charge per order (default ₹50) |
+
+**Payment.** After the delivery details the customer chooses **UPI** or **Cash on delivery**; a flat delivery charge (default ₹50) is added to every order. *COD*: the order email is sent and WhatsApp opens with the order. *UPI*: the order email is sent, then (on phones) the UPI app opens with the exact total and the order reference as the note; on computers a QR code and the UPI ID are shown. After paying, the customer taps **I've paid — send on WhatsApp**, which sends the order plus their UPI transaction ID (UTR). UPI pay-links cannot confirm payment automatically — check the amount and UTR in your bank/UPI app before dispatch.
 
 **Email without any account (default): FormSubmit.** The order is emailed through [FormSubmit](https://formsubmit.co) — no sign-up and no API key. The first time an order is placed, FormSubmit sends the owner an email with an **Activate Form** button; click it once, and every later order arrives as a neat table email (subject `New order ERA-… — N sarees, ₹… — Customer`). The order details are built and priced on the server; the customer's browser forwards them to FormSubmit.
 

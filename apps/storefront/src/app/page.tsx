@@ -61,7 +61,7 @@ export default async function Home() {
             [LoomIcon, fromPrice ? `From ${formatPaise(fromPrice)} per saree` : 'Wholesale prices', 'Clear per-piece pricing'],
             [TruckIcon, minimum > 1 ? `Minimum ${minimum} sarees` : 'Any quantity', 'Mix designs and colours'],
             [BoxIcon, 'Order in a minute', 'Straight to us on WhatsApp'],
-            [ShieldIcon, 'No advance payment', 'We confirm everything first'],
+            [ShieldIcon, 'UPI or cash on delivery', '₹50 delivery per order'],
           ] as const).map(([I, title, sub]) => (
             <li key={title} className="flex items-start gap-3">
               <I className="mt-0.5 shrink-0 text-gold-deep" />
@@ -95,8 +95,8 @@ export default async function Home() {
           <ol className="mt-10 grid gap-4 md:grid-cols-3">
             {[
               ['1', 'Fill your bag', minimum > 1 ? `Add at least ${minimum} sarees — mix any designs and colours.` : 'Add the designs and quantities you need.'],
-              ['2', 'Tap “Order now”', 'Enter your delivery details. Your order reaches us instantly by email and WhatsApp.'],
-              ['3', 'We confirm with you', 'We message you to confirm availability, delivery charges and payment before dispatch.'],
+              ['2', 'Tap “Order now”', 'Enter your delivery details and choose UPI or cash on delivery. Your order reaches us instantly by email and WhatsApp.'],
+              ['3', 'Pay your way', 'Pay instantly by UPI, or in cash when your sarees arrive. Delivery is a flat ₹50 per order.'],
             ].map(([n, t, d]) => (
               <li key={n} className="flex gap-4 rounded-2xl bg-ivory/10 p-6">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold font-bold text-charcoal">{n}</span>

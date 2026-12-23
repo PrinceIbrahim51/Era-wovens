@@ -14,9 +14,9 @@ export const metadata: Metadata = { title: 'FAQ' };
 // ];
 const QA: [string, string][] = [
   ['How do I place an order?', 'Add sarees to your bag, tap “Order now” and enter your delivery details. Your order reaches Era Wovens instantly by email, and WhatsApp opens with your order typed out — just press Send.'],
-  ['Do I pay on the website?', 'No. Nothing is charged online. We contact you on WhatsApp to confirm availability, delivery charges and how you’d like to pay before anything is dispatched.'],
+  ['How do I pay?', 'Choose at checkout: pay online with any UPI app (Google Pay, PhonePe, Paytm…) — the amount is filled in for you — or pay in cash on delivery. Delivery is a flat ₹50 per order. If you pay by UPI, send us the confirmation on WhatsApp so we can dispatch quickly.'],
   ['Is there a minimum quantity?', 'Some bulk styles have a minimum number of pieces; it is shown on the product page and in your bag. You can mix styles in one order.'],
-  ['Do prices include tax?', 'The price shown is per piece. Your final total, including any GST and delivery charges, is confirmed with you before you pay.'],
+  ['What will I pay in total?', 'The price shown per saree × quantity, plus a flat ₹50 delivery charge per order. Your total is shown before you place the order.'],
   ['Can I change or cancel my order?', 'Yes — just reply on the same WhatsApp chat with your order reference (it starts with ERA-) before we dispatch.'],
 ];
 

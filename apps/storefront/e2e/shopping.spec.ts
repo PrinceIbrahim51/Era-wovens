@@ -124,8 +124,8 @@ test('order now: bag → order form → email + WhatsApp link', async ({ page, c
   await page.getByRole('link', { name: 'Order now' }).click();
   await expect(page).toHaveURL(/\/order$/);
 
-  // client-side validation
-  await page.getByRole('button', { name: 'Order now' }).click();
+  // client-side validation (no payment method is pre-selected when UPI is offered)
+  await page.getByRole('button', { name: /^(Order now|Place order — cash on delivery)$/ }).click();
   await expect(page.getByText('Enter a 10-digit Indian mobile number.')).toBeVisible();
 
   await page.getByLabel('Full name').fill('Asha Rao');
@@ -135,6 +135,8 @@ test('order now: bag → order form → email + WhatsApp link', async ({ page, c
   await page.getByLabel('City').fill('Bengaluru');
   await page.getByLabel('State / UT').selectOption('Karnataka');
   await page.getByLabel('PIN code').fill('560001');
+  await expect(page.getByText('₹50', { exact: true }).first()).toBeVisible(); // delivery charge in summary
+  await page.getByRole('radio', { name: /Cash on delivery/ }).check();
 
   // Serve wa.me locally so the test never reaches WhatsApp (and works offline).
   await context.route('https://wa.me/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p>WhatsApp stub</p>' }));
@@ -145,8 +147,9 @@ test('order now: bag → order form → email + WhatsApp link', async ({ page, c
     await r.fulfill({ status: 200, contentType: 'application/json', body: '{"success":"true","message":"The form was submitted successfully."}' });
   });
   const popup = context.waitForEvent('page', { timeout: 10_000 }).catch(() => null);
-  await page.getByRole('button', { name: 'Order now' }).click();
+  await page.getByRole('button', { name: /Place order — cash on delivery/ }).click();
   await expect(page.getByRole('heading', { name: 'Thank you!' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(/keep ₹5,250 ready/)).toBeVisible();
   await expect(page.getByText(/ERA-\d{6}-[0-9A-F]{6}/).first()).toBeVisible();
   const wa = page.getByRole('link', { name: 'Send order on WhatsApp' });
   await expect(wa).toHaveAttribute('href', /^https:\/\/wa\.me\/\d{10,15}\?text=.*New%20order%20ERA-/);
@@ -158,6 +161,9 @@ test('order now: bag → order form → email + WhatsApp link', async ({ page, c
     expect(relayed[0]!['Total pieces']).toBe('10');
     expect(relayed[0]!.Sarees).toContain('× 10');
     expect(relayed[0]!._subject).toContain('New order ERA-');
+    expect(relayed[0]!.Delivery).toBe('₹50');
+    expect(relayed[0]!.Total).toBe('₹5,250');
+    expect(relayed[0]!['Payment method']).toContain('Cash on delivery');
   }
   const opened = await popup;
   expect(opened, 'WhatsApp should open in a new tab').not.toBeNull();
@@ -165,6 +171,39 @@ test('order now: bag → order form → email + WhatsApp link', async ({ page, c
 
   await page.goto('/cart');
   await expect(page.getByText('Your bag is empty')).toBeVisible();
+});
+
+test('UPI: order is emailed, then pay with the exact amount and confirm on WhatsApp', async ({ page, context }) => {
+  test.skip(!process.env.E2E_UPI, 'set OWNER_UPI_ID on the server and E2E_UPI=1 to run');
+  const relayed: Record<string, string>[] = [];
+  await context.route('https://formsubmit.co/**', async (r) => {
+    relayed.push(JSON.parse(r.request().postData() ?? '{}'));
+    await r.fulfill({ status: 200, contentType: 'application/json', body: '{"success":"true"}' });
+  });
+  await page.goto('/collections/all');
+  await page.locator('article h3 a').first().click();
+  await page.getByRole('textbox', { name: 'Quantity' }).fill('10');
+  await page.getByRole('button', { name: 'Add to bag' }).first().click();
+  await page.goto('/order');
+  await page.getByLabel('Full name').fill('Meera Iyer');
+  await page.getByLabel('Mobile / WhatsApp number').fill('9123456789');
+  await page.getByLabel('House / flat, street and area').fill('4 Lake View Road, T Nagar');
+  await page.getByLabel('City').fill('Chennai');
+  await page.getByLabel('State / UT').selectOption('Tamil Nadu');
+  await page.getByLabel('PIN code', { exact: true }).fill('600017');
+  await page.getByRole('radio', { name: /Pay online with UPI/ }).check();
+  await page.getByRole('button', { name: 'Place order & pay ₹5,250' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Complete your payment' })).toBeVisible({ timeout: 15_000 });
+  const pay = page.getByRole('link', { name: 'Pay with any UPI app' });
+  await expect(pay).toHaveAttribute('href', /^upi:\/\/pay\?pa=[^&]+@[^&]+&pn=[^&]+&am=5250\.00&cu=INR&tn=Era%20Wovens%20order%20ERA-.*&tr=ERA-/);
+  await expect(page.getByRole('img', { name: /UPI QR code to pay ₹5,250/ })).toBeVisible();
+  expect(relayed).toHaveLength(1);
+  expect(relayed[0]!['Payment method']).toContain('UPI');
+
+  await page.getByLabel(/UPI transaction ID/).fill('412345678901');
+  const wa = page.getByRole('link', { name: /I’ve paid — send on WhatsApp/ });
+  await expect(wa).toHaveAttribute('href', /wa\.me\/\d+\?text=.*I%20have%20paid%20%E2%82%B95%2C250.*412345678901/);
 });
 
 test('legacy checkout and tracking pages redirect to the new flow', async ({ page }) => {

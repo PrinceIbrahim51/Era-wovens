@@ -15,7 +15,13 @@ import { formatPaise } from './format';
  */
 export interface PricedLine { sku: string; name: string; variant: string; quantity: number; unitPricePaise: number; lineTotalPaise: number; url: string }
 export interface Customer { name: string; phone: string; email?: string; address: string; city: string; state: string; pincode: string; notes?: string }
-export interface OrderSummary { reference: string; placedAt: string; lines: PricedLine[]; units: number; subtotalPaise: number; customer: Customer }
+export interface OrderSummary {
+  reference: string; placedAt: string; lines: PricedLine[]; units: number; subtotalPaise: number;
+  deliveryPaise: number; totalPaise: number; paymentMethod: 'UPI' | 'COD'; customer: Customer;
+}
+
+export const paymentLabel = (o: OrderSummary) =>
+  o.paymentMethod === 'COD' ? `Cash on delivery — collect ${formatPaise(o.totalPaise)}` : `UPI — ${formatPaise(o.totalPaise)}, awaiting payment confirmation`;
 
 export function ownerConfig() {
   const whatsapp = (process.env.OWNER_WHATSAPP_NUMBER ?? '').replace(/\D/g, '');
@@ -37,7 +43,10 @@ export function orderText(o: OrderSummary): string {
     ...lines,
     '',
     `Pieces: ${o.units}`,
-    `Subtotal: ${formatPaise(o.subtotalPaise)} (shipping & final total to be confirmed)`,
+    `Subtotal: ${formatPaise(o.subtotalPaise)}`,
+    `Delivery: ${formatPaise(o.deliveryPaise)}`,
+    `Total: ${formatPaise(o.totalPaise)}`,
+    `Payment: ${paymentLabel(o)}`,
     '',
     `Customer: ${c.name}`,
     `Phone: ${c.phone}`,
@@ -60,7 +69,7 @@ function orderHtml(o: OrderSummary): string {
 <h2 style="color:#352433;margin:0 0 4px">New order ${esc(o.reference)}</h2>
 <p style="color:#777;margin:0 0 16px">Placed ${esc(new Date(o.placedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }))} IST via the Era Wovens website</p>
 <table style="border-collapse:collapse;width:100%;font-size:14px"><thead><tr style="background:#f8f5ef"><th style="text-align:left;padding:6px 8px">Saree</th><th style="padding:6px 8px">Qty</th><th style="text-align:right;padding:6px 8px">Price</th><th style="text-align:right;padding:6px 8px">Total</th></tr></thead><tbody>${rows}</tbody></table>
-<p style="font-size:15px"><strong>${o.units} pieces · Subtotal ${esc(formatPaise(o.subtotalPaise))}</strong><br><small>Shipping and final total to be confirmed with the customer.</small></p>
+<p style="font-size:15px">${o.units} pieces · Subtotal ${esc(formatPaise(o.subtotalPaise))} · Delivery ${esc(formatPaise(o.deliveryPaise))}<br><strong>Total ${esc(formatPaise(o.totalPaise))}</strong><br>Payment: <strong>${esc(paymentLabel(o))}</strong></p>
 <h3 style="color:#352433;margin-bottom:4px">Customer</h3>
 <p style="margin-top:0">${esc(c.name)}<br>📞 <a href="tel:+91${esc(c.phone)}">${esc(c.phone)}</a> · <a href="https://wa.me/91${esc(c.phone)}">WhatsApp</a>${c.email ? `<br>✉️ <a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}<br>${esc(c.address)}, ${esc(c.city)}, ${esc(c.state)} ${esc(c.pincode)}</p>
 ${c.notes ? `<h3 style="color:#352433;margin-bottom:4px">Notes</h3><p style="margin-top:0;white-space:pre-wrap">${esc(c.notes)}</p>` : ''}
@@ -77,14 +86,17 @@ export function formsubmitRelay(o: OrderSummary) {
   return {
     endpoint: `https://formsubmit.co/ajax/${encodeURIComponent(target)}`,
     fields: {
-      _subject: `New order ${o.reference} — ${o.units} sarees, ${formatPaise(o.subtotalPaise)} — ${c.name}`,
+      _subject: `New order ${o.reference} — ${o.units} sarees, ${formatPaise(o.totalPaise)} — ${o.paymentMethod === 'COD' ? 'Cash on delivery' : 'UPI'} — ${c.name}`,
       _template: 'table',
       _captcha: 'false',
       ...(c.email ? { _replyto: c.email } : {}),
       'Order reference': o.reference,
       Sarees: o.lines.map((l, i) => `${i + 1}. ${l.name}${l.variant ? ` (${l.variant})` : ''} [${l.sku}] × ${l.quantity} @ ${formatPaise(l.unitPricePaise)} = ${formatPaise(l.lineTotalPaise)}`).join('\n'),
       'Total pieces': String(o.units),
-      Subtotal: `${formatPaise(o.subtotalPaise)} (shipping & final total to be confirmed)`,
+      Subtotal: formatPaise(o.subtotalPaise),
+      Delivery: formatPaise(o.deliveryPaise),
+      Total: formatPaise(o.totalPaise),
+      'Payment method': paymentLabel(o),
       'Customer name': c.name,
       'Phone / WhatsApp': c.phone,
       'Customer email': c.email ?? '—',
@@ -106,7 +118,7 @@ export async function emailOwner(o: OrderSummary): Promise<EmailStatus> {
         from: cfg.from,
         to: [cfg.email],
         ...(o.customer.email ? { reply_to: o.customer.email } : {}),
-        subject: `New order ${o.reference} — ${o.units} pcs, ${formatPaise(o.subtotalPaise)} — ${o.customer.name}`,
+        subject: `New order ${o.reference} — ${o.units} pcs, ${formatPaise(o.totalPaise)} ${o.paymentMethod} — ${o.customer.name}`,
         text: orderText(o),
         html: orderHtml(o),
       }),

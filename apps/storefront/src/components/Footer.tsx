@@ -23,7 +23,7 @@ export function Footer() {
             {isPreviewMode()
               ? 'Catalogue preview: sample styles with original illustrative artwork. Ordering opens soon.'
               // LEGACY (disabled 2026-12-23): 'Preview build: … Online payments run in Razorpay test mode — no real money moves.'
-              : 'Order online and we confirm availability, delivery and payment with you on WhatsApp. No payment is taken on this website.'}
+              : 'Order online and pay by UPI or cash on delivery. Every order comes straight to us on WhatsApp and email.'}
           </p>
         </div>
         {cols.map(([title, links]) => (
