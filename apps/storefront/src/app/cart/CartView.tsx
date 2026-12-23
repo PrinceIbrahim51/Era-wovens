@@ -185,6 +185,7 @@ export interface StoreItem {
 export function useStoreItems(skus: string[]) {
   const key = skus.join(',');
   const [items, setItems] = useState<Record<string, StoreItem> | null>(null);
+  const [orderMinimum, setOrderMinimum] = useState(1);
   const [error, setError] = useState(false);
   useEffect(() => {
     if (!key) { setItems({}); return; }
@@ -192,11 +193,33 @@ export function useStoreItems(skus: string[]) {
     setError(false);
     fetch(`/api/store/products?skus=${encodeURIComponent(key)}`, { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((d: { items: StoreItem[] }) => { if (live) setItems(Object.fromEntries(d.items.map((i) => [i.sku, i]))); })
+      .then((d: { items: StoreItem[]; orderMinimumUnits?: number }) => {
+        if (!live) return;
+        setItems(Object.fromEntries(d.items.map((i) => [i.sku, i])));
+        setOrderMinimum(d.orderMinimumUnits ?? 1);
+      })
       .catch(() => { if (live) setError(true); });
     return () => { live = false; };
   }, [key]);
-  return { items, error };
+  return { items, error, orderMinimum };
+}
+
+/** Progress towards the order-wide minimum (e.g. 10 sarees, any designs). */
+export function MinimumProgress({ units, minimum }: { units: number; minimum: number }) {
+  if (minimum <= 1) return null;
+  const met = units >= minimum;
+  return (
+    <div className="mt-5">
+      <div className="flex justify-between text-sm"><span>Minimum order</span><span className="font-semibold">{Math.min(units, minimum)} / {minimum} sarees</span></div>
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-ivory-deep" role="progressbar" aria-valuemin={0} aria-valuemax={minimum}
+        aria-valuenow={Math.min(units, minimum)} aria-label="Progress to the minimum order">
+        <div className={`h-full rounded-full transition-all ${met ? 'bg-success' : 'bg-gold'}`} style={{ width: `${Math.min(100, (units / minimum) * 100)}%` }} />
+      </div>
+      <p className={`mt-2 text-sm ${met ? 'text-success' : 'text-gold-deep'}`}>
+        {met ? 'Minimum reached — you can order now.' : `Add ${minimum - units} more ${minimum - units === 1 ? 'saree' : 'sarees'} — mix any designs and colours.`}
+      </p>
+    </div>
+  );
 }
 
 export function lineIssue(item: StoreItem | undefined, quantity: number): string | null {
@@ -208,7 +231,7 @@ export function lineIssue(item: StoreItem | undefined, quantity: number): string
 
 export function CartView() {
   const cart = useLocalCart();
-  const { items, error } = useStoreItems(cart.items.map((i) => i.sku));
+  const { items, error, orderMinimum } = useStoreItems(cart.items.map((i) => i.sku));
 
   if (!cart.ready || (cart.items.length > 0 && !items && !error)) {
     return (
@@ -233,7 +256,7 @@ export function CartView() {
 
   const lines = cart.items.map((i) => ({ ...i, item: items?.[i.sku], issue: items ? lineIssue(items[i.sku], i.quantity) : null }));
   const subtotal = lines.reduce((n, l) => n + (l.item ? l.item.unitPricePaise * l.quantity : 0), 0);
-  const ready = !error && lines.every((l) => !l.issue);
+  const ready = !error && lines.every((l) => !l.issue) && cart.units >= orderMinimum;
 
   return (
     <>
@@ -276,13 +299,14 @@ export function CartView() {
 
         <aside className="card h-fit p-6 lg:sticky lg:top-28" aria-label="Summary">
           <h2 className="font-display text-2xl text-plum">Summary</h2>
+          <MinimumProgress units={cart.units} minimum={orderMinimum} />
           <dl className="mt-5 space-y-2 text-sm">
             <div className="flex justify-between"><dt>Subtotal ({cart.units} {cart.units === 1 ? 'piece' : 'pieces'})</dt><dd className="font-semibold">{formatPaise(subtotal)}</dd></div>
             <div className="flex justify-between text-muted"><dt>Shipping</dt><dd>Confirmed on WhatsApp</dd></div>
           </dl>
           <p className="mt-3 text-xs text-muted">No payment is taken online. After you order, Era Wovens confirms availability, delivery charges and payment with you on WhatsApp.</p>
           {ready ? <Link href="/order" className="btn-primary mt-6 w-full">Order now</Link> : <button className="btn-primary mt-6 w-full" disabled>Order now</button>}
-          {!ready && !error && <p className="mt-2 text-xs text-danger">Resolve the highlighted items to continue.</p>}
+          {!ready && !error && lines.some((l) => l.issue) && <p className="mt-2 text-xs text-danger">Resolve the highlighted items to continue.</p>}
         </aside>
       </div>
     </>

@@ -82,7 +82,7 @@ Set these in the Vercel project (Settings → Environment Variables), then redep
 
 Until `OWNER_WHATSAPP_NUMBER` (or both `OWNER_EMAIL` and `RESEND_API_KEY`) is set, "Order now" answers "Online ordering is being set up".
 
-**Catalogue.** Products live in `apps/storefront/src/data/catalog.json`. To load the Rathi Silks bulk-order range (Era Wovens is authorised to resell it), save `https://www.rathisilks.com/collections/bulk-order/products.json` from a browser and run:
+**Catalogue.** Products live in `apps/storefront/src/data/catalog.json` — currently the 13 Rathi Silks bulk-order uniform sarees (₹520 each), imported 2026-12-23, with a **minimum of 10 sarees per order across any designs** (`orderMinimumUnits`), enforced in the bag, on the order page and by the server. Order emails and WhatsApp messages include each saree's supplier code (e.g. `WSR2191`). To load the Rathi Silks bulk-order range (Era Wovens is authorised to resell it), save `https://www.rathisilks.com/collections/bulk-order/products.json` from a browser and run:
 
 ```bash
 node scripts/import-shopify-collection.mjs products.json --min 1   # --min = default minimum pieces when a product doesn't state one

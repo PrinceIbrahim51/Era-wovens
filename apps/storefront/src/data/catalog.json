@@ -1,655 +1,384 @@
 {
-  "_note": "Original placeholder catalogue for development. Names, copy and artwork are original; no third-party assets. Stock values are demo data.",
+  "orderMinimumUnits": 10,
+  "_note": "Imported from a Shopify collection export on 2026-12-23 (source: https://www.rathisilks.com). Era Wovens is authorised to resell these products. Re-run scripts/import-shopify-collection.mjs to refresh.",
   "collections": [
     {
-      "slug": "kanjivaram-silks",
-      "name": "Kanjivaram Silks",
-      "description": "Lustrous mulberry silk with contrast borders and temple motifs, woven for ceremony.",
-      "bulk": false
-    },
-    {
-      "slug": "banarasi-weaves",
-      "name": "Banarasi Weaves",
-      "description": "Brocade jaals and buttas in fine zari, inspired by the looms of the Gangetic plain.",
-      "bulk": false
-    },
-    {
-      "slug": "handloom-cottons",
-      "name": "Handloom Cottons",
-      "description": "Breathable everyday cottons with crisp borders and quiet checks.",
-      "bulk": false
-    },
-    {
-      "slug": "linen-organza",
-      "name": "Linen & Organza",
-      "description": "Airy textures and soft sheen for day events and modern drapes.",
+      "slug": "bulk-sarees",
+      "name": "Bulk Sarees",
+      "description": "Bulk Sarees from our bulk-order range.",
       "bulk": false
     },
     {
       "slug": "bulk-orders",
       "name": "Bulk Orders",
-      "description": "Curated styles for weddings, corporate gifting and boutiques. Minimum 10 pieces per order — mix styles and colours freely.",
+      "description": "Our full bulk-order range. Minimum 10 sarees per order — mix any designs and colours.",
       "bulk": true
     }
   ],
   "products": [
     {
-      "slug": "aranya-temple-kanjivaram",
-      "name": "Aranya Temple Kanjivaram",
-      "collection": "kanjivaram-silks",
-      "fabric": "Pure Silk",
-      "craft": "Handwoven",
-      "occasion": "Wedding",
-      "price": 28500,
-      "motif": "temple",
-      "isNew": true,
-      "description": "A dense mulberry silk with a broad temple-spire border and a pallu of interlocking diamonds. Heavy, structured fall; ideal for ceremonies.",
-      "variants": [
-        {
-          "color": "Temple Maroon",
-          "family": "maroon",
-          "hex": "#6B1E2A",
-          "accent": "#C9A55C",
-          "stock": 6
-        },
-        {
-          "color": "Peacock Green",
-          "family": "green",
-          "hex": "#0F5A4A",
-          "accent": "#D4B16A",
-          "stock": 3
-        },
-        {
-          "color": "Royal Indigo",
-          "family": "blue",
-          "hex": "#26306B",
-          "accent": "#C9A55C",
-          "stock": 0
-        }
-      ]
-    },
-    {
-      "slug": "meenakshi-korvai-kanjivaram",
-      "name": "Meenakshi Korvai Kanjivaram",
-      "collection": "kanjivaram-silks",
-      "fabric": "Pure Silk",
-      "craft": "Handwoven",
-      "occasion": "Wedding",
-      "price": 32000,
-      "motif": "checks",
-      "description": "Korvai-joined contrast border framing a body of fine silk checks. The pallu carries rows of woven mango motifs.",
-      "variants": [
-        {
-          "color": "Vermilion",
-          "family": "red",
-          "hex": "#A8242B",
-          "accent": "#E2C27A",
-          "stock": 4
-        },
-        {
-          "color": "Mustard Gold",
-          "family": "yellow",
-          "hex": "#C08A1E",
-          "accent": "#7A1F2B",
-          "stock": 5
-        }
-      ]
-    },
-    {
-      "slug": "nila-butta-kanjivaram",
-      "name": "Nila Butta Kanjivaram",
-      "collection": "kanjivaram-silks",
-      "fabric": "Pure Silk",
-      "craft": "Handwoven",
-      "occasion": "Festive",
-      "price": 19800,
-      "motif": "butta",
-      "description": "A lighter Kanjivaram scattered with small gold buttas, finished with a slim zari border for easy all-day wear.",
-      "variants": [
-        {
-          "color": "Midnight Blue",
-          "family": "blue",
-          "hex": "#1B2A4E",
-          "accent": "#CFAE62",
-          "stock": 8
-        },
-        {
-          "color": "Rose Blush",
-          "family": "pink",
-          "hex": "#C97C86",
-          "accent": "#E8CF92",
-          "stock": 7
-        },
-        {
-          "color": "Ivory Gold",
-          "family": "ivory",
-          "hex": "#EFE4CC",
-          "accent": "#B98B3E",
-          "stock": 4
-        }
-      ]
-    },
-    {
-      "slug": "thaamarai-lotus-silk",
-      "name": "Thaamarai Lotus Silk",
-      "collection": "kanjivaram-silks",
-      "fabric": "Pure Silk",
-      "craft": "Handwoven",
-      "occasion": "Wedding",
-      "price": 24600,
-      "motif": "floral",
-      "isNew": true,
-      "description": "Lotus motifs climb a wide pallu, balanced by a rich contrast border. Woven with a soft hand and a confident drape.",
-      "variants": [
-        {
-          "color": "Magenta",
-          "family": "pink",
-          "hex": "#9C1F5E",
-          "accent": "#D9B76E",
-          "stock": 5
-        },
-        {
-          "color": "Emerald",
-          "family": "green",
-          "hex": "#155E3C",
-          "accent": "#E0BE72",
-          "stock": 2
-        }
-      ]
-    },
-    {
-      "slug": "kashi-jaal-banarasi",
-      "name": "Kashi Jaal Banarasi",
-      "collection": "banarasi-weaves",
-      "fabric": "Pure Silk",
-      "craft": "Handwoven",
-      "occasion": "Wedding",
-      "price": 22400,
-      "motif": "jaal",
-      "description": "An all-over trellis jaal in antique zari, with a deep kinkhab-style pallu. Statement brocade for evening celebrations.",
-      "variants": [
-        {
-          "color": "Wine",
-          "family": "maroon",
-          "hex": "#5A1730",
-          "accent": "#C7A65E",
-          "stock": 4
-        },
-        {
-          "color": "Antique Gold",
-          "family": "gold",
-          "hex": "#B48A3C",
-          "accent": "#5B2A1E",
-          "stock": 3
-        },
-        {
-          "color": "Deep Teal",
-          "family": "teal",
-          "hex": "#0F4C55",
-          "accent": "#CFAE62",
-          "stock": 6
-        }
-      ]
-    },
-    {
-      "slug": "ganga-paisley-banarasi",
-      "name": "Ganga Paisley Banarasi",
-      "collection": "banarasi-weaves",
-      "fabric": "Silk Blend",
-      "craft": "Handwoven",
-      "occasion": "Festive",
-      "price": 12800,
-      "motif": "paisley",
-      "description": "Flowing paisleys in silver-gold zari on a supple silk blend; lighter than traditional brocade, easy to carry through long functions.",
-      "variants": [
-        {
-          "color": "Coral Red",
-          "family": "red",
-          "hex": "#C2413A",
-          "accent": "#E7CB8A",
-          "stock": 9
-        },
-        {
-          "color": "Plum",
-          "family": "purple",
-          "hex": "#4E2447",
-          "accent": "#D1B06C",
-          "stock": 6
-        },
-        {
-          "color": "Sage",
-          "family": "green",
-          "hex": "#7E9478",
-          "accent": "#E2CF9C",
-          "stock": 5
-        }
-      ]
-    },
-    {
-      "slug": "chandni-tissue-banarasi",
-      "name": "Chandni Tissue Banarasi",
-      "collection": "banarasi-weaves",
-      "fabric": "Tissue Silk",
-      "craft": "Handwoven",
-      "occasion": "Reception",
-      "price": 16900,
-      "motif": "stripes",
-      "isNew": true,
-      "description": "Shimmering tissue silk with fine woven stripes and a scalloped border that catches the light.",
-      "variants": [
-        {
-          "color": "Champagne",
-          "family": "gold",
-          "hex": "#D8C08E",
-          "accent": "#8C6A33",
-          "stock": 5
-        },
-        {
-          "color": "Silver Grey",
-          "family": "grey",
-          "hex": "#A7A5A3",
-          "accent": "#E8E2D3",
-          "stock": 4
-        }
-      ]
-    },
-    {
-      "slug": "rangrez-butti-banarasi",
-      "name": "Rangrez Butti Banarasi",
-      "collection": "banarasi-weaves",
-      "fabric": "Katan Silk",
-      "craft": "Handwoven",
-      "occasion": "Festive",
-      "price": 9800,
-      "motif": "butta",
-      "description": "Katan silk with evenly spaced floral buttis and a classic konia corner motif on the pallu.",
-      "variants": [
-        {
-          "color": "Saffron",
-          "family": "orange",
-          "hex": "#D9782B",
-          "accent": "#7A2E22",
-          "stock": 7
-        },
-        {
-          "color": "Bottle Green",
-          "family": "green",
-          "hex": "#1E4D35",
-          "accent": "#D6B46E",
-          "stock": 0
-        },
-        {
-          "color": "Black Gold",
-          "family": "black",
-          "hex": "#1F1C1D",
-          "accent": "#C9A55C",
-          "stock": 5
-        }
-      ]
-    },
-    {
-      "slug": "kora-check-handloom",
-      "name": "Kora Check Handloom Cotton",
-      "collection": "handloom-cottons",
-      "fabric": "Cotton",
-      "craft": "Handloom",
-      "occasion": "Everyday",
-      "price": 2450,
-      "bulkPrice": 2150,
-      "motif": "checks",
-      "description": "Fine handloom cotton in small checks with a crisp contrast border. Soft from the first wear and easy to care for.",
-      "variants": [
-        {
-          "color": "Indigo",
-          "family": "blue",
-          "hex": "#2F3F73",
-          "accent": "#E7DCC2",
-          "stock": 60
-        },
-        {
-          "color": "Mustard",
-          "family": "yellow",
-          "hex": "#C99A2E",
-          "accent": "#3B2A1E",
-          "stock": 45
-        },
-        {
-          "color": "Brick Red",
-          "family": "red",
-          "hex": "#9B3A2E",
-          "accent": "#EADFC8",
-          "stock": 40
-        }
-      ]
-    },
-    {
-      "slug": "saanjh-stripe-cotton",
-      "name": "Saanjh Stripe Cotton",
-      "collection": "handloom-cottons",
-      "fabric": "Cotton",
-      "craft": "Handloom",
-      "occasion": "Office",
-      "price": 1850,
-      "bulkPrice": 1590,
-      "motif": "stripes",
-      "description": "Evening-hued stripes on breathable cotton, with a narrow woven border. A dependable workday drape.",
-      "variants": [
-        {
-          "color": "Dusk Rose",
-          "family": "pink",
-          "hex": "#B9757D",
-          "accent": "#F1E6D6",
-          "stock": 80
-        },
-        {
-          "color": "Slate",
-          "family": "grey",
-          "hex": "#5E6670",
-          "accent": "#E9DEC8",
-          "stock": 55
-        },
-        {
-          "color": "Leaf",
-          "family": "green",
-          "hex": "#4F7A4A",
-          "accent": "#F0E6CF",
-          "stock": 50
-        }
-      ]
-    },
-    {
-      "slug": "mitti-block-print-cotton",
-      "name": "Mitti Block-Print Cotton",
-      "collection": "handloom-cottons",
-      "fabric": "Cotton",
-      "craft": "Hand Block Printed",
-      "occasion": "Everyday",
-      "price": 1450,
-      "bulkPrice": 1250,
-      "motif": "floral",
-      "description": "Earthy hand-block florals in natural-dye tones on soft mulmul cotton. Each piece carries slight, natural print variation.",
-      "variants": [
-        {
-          "color": "Terracotta",
-          "family": "orange",
-          "hex": "#B5603D",
-          "accent": "#F3E7D3",
-          "stock": 120
-        },
-        {
-          "color": "Indigo Dabu",
-          "family": "blue",
-          "hex": "#27375E",
-          "accent": "#E9E1CF",
-          "stock": 90
-        }
-      ]
-    },
-    {
-      "slug": "pournami-kasavu-cotton",
-      "name": "Pournami Kasavu Cotton",
-      "collection": "handloom-cottons",
-      "fabric": "Cotton",
-      "craft": "Handloom",
-      "occasion": "Festive",
-      "price": 3200,
-      "bulkPrice": 2800,
+      "slug": "chempaka-brown-uniform-saree",
+      "name": "Chempaka — Brown Uniform Saree",
+      "collection": "bulk-sarees",
+      "fabric": "Synthetic",
+      "craft": "Woven",
+      "occasion": "Uniforms & daily wear",
+      "price": 520,
+      "bulkPrice": 520,
       "motif": "plain",
-      "description": "Off-white handloom cotton with a gleaming gold kasavu border. Timeless for festivals and family occasions.",
+      "description": "Fabric: Synthetic\nWholesale saree with classic motifs and a contrast border and pallu. Lightweight, easy to drape and easy to care for — ideal for daily wear, staff uniforms, functions and gifting.\nWholesale terms\nMinimum order: 10 sarees per order — mix any designs and colours in one order\nNo maximum order quantity\nDispatch\nDesigns in ready stock are dispatched within 2–5 business days\nDesigns not in ready stock are freshly manufactured and dispatched within 20 days\nDetails\nSaree length: 5.5 metres (approx.)\nBlouse piece: Unstitched (attached)\nActual colours may vary slightly due to screen settings and dye lots",
       "variants": [
         {
-          "color": "Off-White Gold",
-          "family": "ivory",
-          "hex": "#F2EAD8",
-          "accent": "#C49A45",
-          "stock": 150
-        },
-        {
-          "color": "Off-White Maroon",
-          "family": "ivory",
-          "hex": "#F1E8D6",
-          "accent": "#7A2232",
-          "stock": 70
+          "sku": "WSR2191",
+          "color": "Brown",
+          "family": "brown",
+          "hex": "#6B4A33",
+          "accent": "#C5A46D",
+          "stock": 1,
+          "price": 520
         }
-      ]
+      ],
+      "images": [
+        "/products/chempaka-brown-uniform-saree/1.jpg"
+      ],
+      "minQuantity": 1,
+      "sourceUrl": "https://www.rathisilks.com/products/sowmya-brown-uniform-saree"
     },
     {
-      "slug": "dhoop-chanderi",
-      "name": "Dhoop Chanderi",
-      "collection": "handloom-cottons",
-      "fabric": "Chanderi Silk-Cotton",
-      "craft": "Handloom",
-      "occasion": "Day Event",
-      "price": 4200,
-      "bulkPrice": 3700,
-      "motif": "butta",
-      "description": "Sheer silk-cotton Chanderi with tiny gold coin buttis. Lightweight with a gentle sheen.",
+      "slug": "gagana-sky-blue-uniform-saree",
+      "name": "Gagana — Sky Blue Uniform Saree",
+      "collection": "bulk-sarees",
+      "fabric": "Synthetic",
+      "craft": "Woven",
+      "occasion": "Uniforms & daily wear",
+      "price": 520,
+      "bulkPrice": 520,
+      "motif": "plain",
+      "description": "Fabric: Synthetic\nWholesale saree with classic motifs and a contrast border and pallu. Lightweight, easy to drape and easy to care for — ideal for daily wear, staff uniforms, functions and gifting.\nWholesale terms\nMinimum order: 10 sarees per order — mix any designs and colours in one order\nNo maximum order quantity\nDispatch\nDesigns in ready stock are dispatched within 2–5 business days\nDesigns not in ready stock are freshly manufactured and dispatched within 20 days\nDetails\nSaree length: 5.5 metres (approx.)\nBlouse piece: Unstitched (attached)\nActual colours may vary slightly due to screen settings and dye lots",
       "variants": [
         {
-          "color": "Sunlit Yellow",
+          "sku": "WSR2195",
+          "color": "Sky Blue",
+          "family": "blue",
+          "hex": "#26408B",
+          "accent": "#C5A46D",
+          "stock": 1,
+          "price": 520
+        }
+      ],
+      "images": [
+        "/products/gagana-sky-blue-uniform-saree/1.jpg"
+      ],
+      "minQuantity": 1,
+      "sourceUrl": "https://www.rathisilks.com/products/revathi-sky-blue-uniform-saree"
+    },
+    {
+      "slug": "trisha-sky-blue-uniform-saree",
+      "name": "Trisha — Sky Blue Uniform Saree",
+      "collection": "bulk-sarees",
+      "fabric": "Synthetic",
+      "craft": "Woven",
+      "occasion": "Uniforms & daily wear",
+      "price": 520,
+      "bulkPrice": 520,
+      "motif": "plain",
+      "description": "Fabric: Synthetic\nWholesale saree with classic motifs and a contrast border and pallu. Lightweight, easy to drape and easy to care for — ideal for daily wear, staff uniforms, functions and gifting.\nWholesale terms\nMinimum order: 10 sarees per order — mix any designs and colours in one order\nNo maximum order quantity\nDispatch\nDesigns in ready stock are dispatched within 2–5 business days\nDesigns not in ready stock are freshly manufactured and dispatched within 20 days\nDetails\nSaree length: 5.5 metres (approx.)\nBlouse piece: Unstitched (attached)\nActual colours may vary slightly due to screen settings and dye lots",
+      "variants": [
+        {
+          "sku": "WSR2188",
+          "color": "Sky Blue",
+          "family": "blue",
+          "hex": "#26408B",
+          "accent": "#C5A46D",
+          "stock": 1,
+          "price": 520
+        }
+      ],
+      "images": [
+        "/products/trisha-sky-blue-uniform-saree/1.jpg"
+      ],
+      "minQuantity": 1,
+      "sourceUrl": "https://www.rathisilks.com/products/trisha-sky-blue-uniform-saree"
+    },
+    {
+      "slug": "charulatha-yellow-uniform-saree",
+      "name": "Charulatha — Yellow Uniform Saree",
+      "collection": "bulk-sarees",
+      "fabric": "Synthetic",
+      "craft": "Woven",
+      "occasion": "Uniforms & daily wear",
+      "price": 520,
+      "bulkPrice": 520,
+      "motif": "plain",
+      "description": "Fabric: Synthetic\nWholesale saree with classic motifs and a contrast border and pallu. Lightweight, easy to drape and easy to care for — ideal for daily wear, staff uniforms, functions and gifting.\nWholesale terms\nMinimum order: 10 sarees per order — mix any designs and colours in one order\nNo maximum order quantity\nDispatch\nDesigns in ready stock are dispatched within 2–5 business days\nDesigns not in ready stock are freshly manufactured and dispatched within 20 days\nDetails\nSaree length: 5.5 metres (approx.)\nBlouse piece: Unstitched (attached)\nActual colours may vary slightly due to screen settings and dye lots",
+      "variants": [
+        {
+          "sku": "WSR2208",
+          "color": "Yellow",
           "family": "yellow",
           "hex": "#E2B84B",
-          "accent": "#9A6B2A",
-          "stock": 35
-        },
-        {
-          "color": "Mint",
-          "family": "green",
-          "hex": "#9CC5B0",
-          "accent": "#C9A55C",
-          "stock": 28
-        },
-        {
-          "color": "Powder Pink",
-          "family": "pink",
-          "hex": "#E3B3B5",
-          "accent": "#C9A55C",
-          "stock": 30
+          "accent": "#C5A46D",
+          "stock": 1,
+          "price": 520
         }
-      ]
+      ],
+      "images": [
+        "/products/charulatha-yellow-uniform-saree/1.jpg"
+      ],
+      "minQuantity": 1,
+      "sourceUrl": "https://www.rathisilks.com/products/charulatha-yellow-uniform-saree"
     },
     {
-      "slug": "neer-linen-zari",
-      "name": "Neer Linen with Zari Border",
-      "collection": "linen-organza",
-      "fabric": "Linen",
-      "craft": "Handloom",
-      "occasion": "Office",
-      "price": 5400,
-      "bulkPrice": 4800,
+      "slug": "pallavi-green-uniform-saree",
+      "name": "Pallavi — Green Uniform Saree",
+      "collection": "bulk-sarees",
+      "fabric": "Synthetic",
+      "craft": "Woven",
+      "occasion": "Uniforms & daily wear",
+      "price": 520,
+      "bulkPrice": 520,
       "motif": "plain",
-      "isNew": true,
-      "description": "Textured pure linen with a slim silver-gold zari border. Breathable, structured, quietly elegant.",
+      "description": "Fabric: Synthetic\nWholesale saree with classic motifs and a contrast border and pallu. Lightweight, easy to drape and easy to care for — ideal for daily wear, staff uniforms, functions and gifting.\nWholesale terms\nMinimum order: 10 sarees per order — mix any designs and colours in one order\nNo maximum order quantity\nDispatch\nDesigns in ready stock are dispatched within 2–5 business days\nDesigns not in ready stock are freshly manufactured and dispatched within 20 days\nDetails\nSaree length: 5.5 metres (approx.)\nBlouse piece: Unstitched (attached)\nActual colours may vary slightly due to screen settings and dye lots",
       "variants": [
         {
-          "color": "Sea Blue",
-          "family": "blue",
-          "hex": "#5B86A0",
-          "accent": "#D9C48E",
-          "stock": 25
-        },
-        {
-          "color": "Oatmeal",
-          "family": "ivory",
-          "hex": "#D9CDB6",
-          "accent": "#A07F45",
-          "stock": 30
-        },
-        {
-          "color": "Charcoal",
-          "family": "black",
-          "hex": "#3A3739",
-          "accent": "#C9A55C",
-          "stock": 18
+          "sku": "WSR2232",
+          "color": "Green",
+          "family": "green",
+          "hex": "#1E6B45",
+          "accent": "#C5A46D",
+          "stock": 1,
+          "price": 520
         }
-      ]
+      ],
+      "images": [
+        "/products/pallavi-green-uniform-saree/1.jpg"
+      ],
+      "minQuantity": 1,
+      "sourceUrl": "https://www.rathisilks.com/products/pallavi-green-uniform-saree"
     },
     {
-      "slug": "shaam-organza-floral",
-      "name": "Shaam Organza Floral",
-      "collection": "linen-organza",
-      "fabric": "Organza",
-      "craft": "Embroidered",
-      "occasion": "Reception",
-      "price": 7500,
-      "motif": "floral",
-      "description": "Sheer organza with tonal thread-embroidered florals and a scalloped hem. Floats beautifully for evening events.",
+      "slug": "marudhani-mehendi-green-uniform-saree",
+      "name": "Marudhani — Mehendi Green Uniform Saree",
+      "collection": "bulk-sarees",
+      "fabric": "Synthetic",
+      "craft": "Woven",
+      "occasion": "Uniforms & daily wear",
+      "price": 520,
+      "bulkPrice": 520,
+      "motif": "plain",
+      "description": "Fabric: Synthetic\nWholesale saree with classic motifs and a contrast border and pallu. Lightweight, easy to drape and easy to care for — ideal for daily wear, staff uniforms, functions and gifting.\nWholesale terms\nMinimum order: 10 sarees per order — mix any designs and colours in one order\nNo maximum order quantity\nDispatch\nDesigns in ready stock are dispatched within 2–5 business days\nDesigns not in ready stock are freshly manufactured and dispatched within 20 days\nDetails\nSaree length: 5.5 metres (approx.)\nBlouse piece: Unstitched (attached)\nActual colours may vary slightly due to screen settings and dye lots",
       "variants": [
         {
-          "color": "Lilac",
+          "sku": "KK-2156",
+          "color": "Olive Green",
+          "family": "green",
+          "hex": "#1E6B45",
+          "accent": "#C5A46D",
+          "stock": 1,
+          "price": 520
+        }
+      ],
+      "images": [
+        "/products/marudhani-mehendi-green-uniform-saree/1.jpg"
+      ],
+      "minQuantity": 1,
+      "sourceUrl": "https://www.rathisilks.com/products/marudhani-mehendi-green-uniform-saree"
+    },
+    {
+      "slug": "ilanthalir-pistachio-cream-uniform-saree",
+      "name": "Ilanthalir — Pistachio Cream Uniform Saree",
+      "collection": "bulk-sarees",
+      "fabric": "Synthetic",
+      "craft": "Woven",
+      "occasion": "Uniforms & daily wear",
+      "price": 520,
+      "bulkPrice": 520,
+      "motif": "plain",
+      "description": "Fabric: Synthetic\nWholesale saree with classic motifs and a contrast border and pallu. Lightweight, easy to drape and easy to care for — ideal for daily wear, staff uniforms, functions and gifting.\nWholesale terms\nMinimum order: 10 sarees per order — mix any designs and colours in one order\nNo maximum order quantity\nDispatch\nDesigns in ready stock are dispatched within 2–5 business days\nDesigns not in ready stock are freshly manufactured and dispatched within 20 days\nDetails\nSaree length: 5.5 metres (approx.)\nBlouse piece: Unstitched (attached)\nActual colours may vary slightly due to screen settings and dye lots",
+      "variants": [
+        {
+          "sku": "KK-2147",
+          "color": "Cream",
+          "family": "ivory",
+          "hex": "#EFE4CC",
+          "accent": "#C5A46D",
+          "stock": 1,
+          "price": 520
+        }
+      ],
+      "images": [
+        "/products/ilanthalir-pistachio-cream-uniform-saree/1.jpg"
+      ],
+      "minQuantity": 1,
+      "sourceUrl": "https://www.rathisilks.com/products/ilanthalir-pistachio-cream-uniform-saree"
+    },
+    {
+      "slug": "roja-orchid-pink-uniform-saree",
+      "name": "Roja — Orchid Pink Uniform Saree",
+      "collection": "bulk-sarees",
+      "fabric": "Synthetic",
+      "craft": "Woven",
+      "occasion": "Uniforms & daily wear",
+      "price": 520,
+      "bulkPrice": 520,
+      "motif": "plain",
+      "description": "Fabric: Synthetic\nWholesale saree with classic motifs and a contrast border and pallu. Lightweight, easy to drape and easy to care for — ideal for daily wear, staff uniforms, functions and gifting.\nWholesale terms\nMinimum order: 10 sarees per order — mix any designs and colours in one order\nNo maximum order quantity\nDispatch\nDesigns in ready stock are dispatched within 2–5 business days\nDesigns not in ready stock are freshly manufactured and dispatched within 20 days\nDetails\nSaree length: 5.5 metres (approx.)\nBlouse piece: Unstitched (attached)\nActual colours may vary slightly due to screen settings and dye lots",
+      "variants": [
+        {
+          "sku": "KK-2157",
+          "color": "Pink",
+          "family": "pink",
+          "hex": "#D98095",
+          "accent": "#C5A46D",
+          "stock": 1,
+          "price": 520
+        }
+      ],
+      "images": [
+        "/products/roja-orchid-pink-uniform-saree/1.jpg"
+      ],
+      "minQuantity": 1,
+      "sourceUrl": "https://www.rathisilks.com/products/roja-orchid-pink-uniform-saree"
+    },
+    {
+      "slug": "iniya-lilac-uniform-saree",
+      "name": "Iniya — Lilac Uniform Saree",
+      "collection": "bulk-sarees",
+      "fabric": "Synthetic",
+      "craft": "Woven",
+      "occasion": "Uniforms & daily wear",
+      "price": 520,
+      "bulkPrice": 520,
+      "motif": "plain",
+      "description": "Fabric: Synthetic\nWholesale saree with classic motifs and a contrast border and pallu. Lightweight, easy to drape and easy to care for — ideal for daily wear, staff uniforms, functions and gifting.\nWholesale terms\nMinimum order: 10 sarees per order — mix any designs and colours in one order\nNo maximum order quantity\nDispatch\nDesigns in ready stock are dispatched within 2–5 business days\nDesigns not in ready stock are freshly manufactured and dispatched within 20 days\nDetails\nSaree length: 5.5 metres (approx.)\nBlouse piece: Unstitched (attached)\nActual colours may vary slightly due to screen settings and dye lots",
+      "variants": [
+        {
+          "sku": "KK-2150",
+          "color": "Lavender",
           "family": "purple",
           "hex": "#B5A1C9",
-          "accent": "#F2E9F0",
-          "stock": 9
-        },
-        {
-          "color": "Blush",
-          "family": "pink",
-          "hex": "#E7C1BE",
-          "accent": "#F7EDEA",
-          "stock": 11
-        },
-        {
-          "color": "Pistachio",
-          "family": "green",
-          "hex": "#BCCB9B",
-          "accent": "#F2F0DF",
-          "stock": 0
+          "accent": "#C5A46D",
+          "stock": 1,
+          "price": 520
         }
-      ]
+      ],
+      "images": [
+        "/products/iniya-lilac-uniform-saree/1.jpg"
+      ],
+      "minQuantity": 1,
+      "sourceUrl": "https://www.rathisilks.com/products/iniya-lilac-uniform-saree"
     },
     {
-      "slug": "megh-linen-check",
-      "name": "Megh Linen Check",
-      "collection": "linen-organza",
-      "fabric": "Linen",
-      "craft": "Handloom",
-      "occasion": "Everyday",
-      "price": 3400,
-      "bulkPrice": 2990,
-      "motif": "checks",
-      "description": "Cloud-soft linen in a muted windowpane check. Gets softer with each wash.",
+      "slug": "vaigai-butter-cream-uniform-saree",
+      "name": "Vaigai — Butter Cream Uniform Saree",
+      "collection": "bulk-sarees",
+      "fabric": "Synthetic",
+      "craft": "Woven",
+      "occasion": "Uniforms & daily wear",
+      "price": 520,
+      "bulkPrice": 520,
+      "motif": "plain",
+      "description": "Fabric: Synthetic\nWholesale saree with classic motifs and a contrast border and pallu. Lightweight, easy to drape and easy to care for — ideal for daily wear, staff uniforms, functions and gifting.\nWholesale terms\nMinimum order: 10 sarees per order — mix any designs and colours in one order\nNo maximum order quantity\nDispatch\nDesigns in ready stock are dispatched within 2–5 business days\nDesigns not in ready stock are freshly manufactured and dispatched within 20 days\nDetails\nSaree length: 5.5 metres (approx.)\nBlouse piece: Unstitched (attached)\nActual colours may vary slightly due to screen settings and dye lots",
       "variants": [
         {
-          "color": "Storm Grey",
-          "family": "grey",
-          "hex": "#7D8288",
-          "accent": "#EFE8DA",
-          "stock": 40
-        },
-        {
-          "color": "Clay",
-          "family": "orange",
-          "hex": "#B57A5C",
-          "accent": "#F1E6D5",
-          "stock": 32
+          "sku": "KK-2154",
+          "color": "Cream",
+          "family": "ivory",
+          "hex": "#EFE4CC",
+          "accent": "#C5A46D",
+          "stock": 1,
+          "price": 520
         }
-      ]
+      ],
+      "images": [
+        "/products/vaigai-butter-cream-uniform-saree/1.jpg"
+      ],
+      "minQuantity": 1,
+      "sourceUrl": "https://www.rathisilks.com/products/vaigai-butter-cream-uniform-saree"
     },
     {
-      "slug": "jharokha-organza-zari",
-      "name": "Jharokha Organza Zari",
-      "collection": "linen-organza",
-      "fabric": "Organza",
-      "craft": "Handwoven",
-      "occasion": "Festive",
-      "price": 6200,
-      "bulkPrice": 5500,
-      "motif": "temple",
-      "description": "Crisp organza with a woven jharokha-arch border in zari. Structured sheen for festive daywear.",
+      "slug": "mullai-white-uniform-saree",
+      "name": "Mullai — White Uniform Saree",
+      "collection": "bulk-sarees",
+      "fabric": "Synthetic",
+      "craft": "Woven",
+      "occasion": "Uniforms & daily wear",
+      "price": 520,
+      "bulkPrice": 520,
+      "motif": "plain",
+      "description": "Fabric: Synthetic\nWholesale saree with classic motifs and a contrast border and pallu. Lightweight, easy to drape and easy to care for — ideal for daily wear, staff uniforms, functions and gifting.\nWholesale terms\nMinimum order: 10 sarees per order — mix any designs and colours in one order\nNo maximum order quantity\nDispatch\nDesigns in ready stock are dispatched within 2–5 business days\nDesigns not in ready stock are freshly manufactured and dispatched within 20 days\nDetails\nSaree length: 5.5 metres (approx.)\nBlouse piece: Unstitched (attached)\nActual colours may vary slightly due to screen settings and dye lots",
       "variants": [
         {
-          "color": "Mauve",
+          "sku": "KK-2023",
+          "color": "White",
+          "family": "ivory",
+          "hex": "#F5F1E8",
+          "accent": "#C5A46D",
+          "stock": 1,
+          "price": 520
+        }
+      ],
+      "images": [
+        "/products/mullai-white-uniform-saree/1.jpg"
+      ],
+      "minQuantity": 1,
+      "sourceUrl": "https://www.rathisilks.com/products/mullai-white-uniform-saree"
+    },
+    {
+      "slug": "yamuna-plum-uniform-saree",
+      "name": "Yamuna — Plum Uniform Saree",
+      "collection": "bulk-sarees",
+      "fabric": "Synthetic",
+      "craft": "Woven",
+      "occasion": "Uniforms & daily wear",
+      "price": 520,
+      "bulkPrice": 520,
+      "motif": "plain",
+      "description": "Fabric: Synthetic\nWholesale saree with classic motifs and a contrast border and pallu. Lightweight, easy to drape and easy to care for — ideal for daily wear, staff uniforms, functions and gifting.\nWholesale terms\nMinimum order: 10 sarees per order — mix any designs and colours in one order\nNo maximum order quantity\nDispatch\nDesigns in ready stock are dispatched within 2–5 business days\nDesigns not in ready stock are freshly manufactured and dispatched within 20 days\nDetails\nSaree length: 5.5 metres (approx.)\nBlouse piece: Unstitched (attached)\nActual colours may vary slightly due to screen settings and dye lots",
+      "variants": [
+        {
+          "sku": "KK-2017",
+          "color": "Purple",
           "family": "purple",
-          "hex": "#8E6A86",
-          "accent": "#DCC08A",
-          "stock": 22
-        },
+          "hex": "#5C2A6B",
+          "accent": "#C5A46D",
+          "stock": 1,
+          "price": 520
+        }
+      ],
+      "images": [
+        "/products/yamuna-plum-uniform-saree/1.jpg"
+      ],
+      "minQuantity": 1,
+      "sourceUrl": "https://www.rathisilks.com/products/yamuna-plum-uniform-saree"
+    },
+    {
+      "slug": "pavalam-coral-uniform-saree",
+      "name": "Pavalam — Coral Uniform Saree",
+      "collection": "bulk-sarees",
+      "fabric": "Synthetic",
+      "craft": "Woven",
+      "occasion": "Uniforms & daily wear",
+      "price": 520,
+      "bulkPrice": 520,
+      "motif": "plain",
+      "description": "Fabric: Synthetic\nWholesale saree with classic motifs and a contrast border and pallu. Lightweight, easy to drape and easy to care for — ideal for daily wear, staff uniforms, functions and gifting.\nWholesale terms\nMinimum order: 10 sarees per order — mix any designs and colours in one order\nNo maximum order quantity\nDispatch\nDesigns in ready stock are dispatched within 2–5 business days\nDesigns not in ready stock are freshly manufactured and dispatched within 20 days\nDetails\nSaree length: 5.5 metres (approx.)\nBlouse piece: Unstitched (attached)\nActual colours may vary slightly due to screen settings and dye lots",
+      "variants": [
         {
+          "sku": "KK-2007",
           "color": "Peach",
           "family": "orange",
           "hex": "#E7A887",
-          "accent": "#C9A55C",
-          "stock": 20
+          "accent": "#C5A46D",
+          "stock": 1,
+          "price": 520
         }
-      ]
-    },
-    {
-      "slug": "utsav-silk-blend-gift",
-      "name": "Utsav Silk-Blend Gifting Saree",
-      "collection": "banarasi-weaves",
-      "fabric": "Silk Blend",
-      "craft": "Powerloom",
-      "occasion": "Gifting",
-      "price": 3900,
-      "bulkPrice": 3290,
-      "motif": "paisley",
-      "description": "A festive silk blend with a woven paisley pallu and contrast border, made for gifting and family functions. Arrives in a reusable fabric pouch.",
-      "variants": [
-        {
-          "color": "Ruby",
-          "family": "red",
-          "hex": "#9E1B32",
-          "accent": "#D8B56A",
-          "stock": 200
-        },
-        {
-          "color": "Royal Blue",
-          "family": "blue",
-          "hex": "#24438C",
-          "accent": "#D8B56A",
-          "stock": 160
-        },
-        {
-          "color": "Marigold",
-          "family": "orange",
-          "hex": "#E08A1E",
-          "accent": "#7D1F2A",
-          "stock": 140
-        },
-        {
-          "color": "Bottle Green",
-          "family": "green",
-          "hex": "#1D4E3A",
-          "accent": "#D8B56A",
-          "stock": 120
-        }
-      ]
-    },
-    {
-      "slug": "sakhi-art-silk-uniform",
-      "name": "Sakhi Art-Silk Saree",
-      "collection": "handloom-cottons",
-      "fabric": "Art Silk",
-      "craft": "Powerloom",
-      "occasion": "Events & Uniform",
-      "price": 1650,
-      "bulkPrice": 1390,
-      "motif": "stripes",
-      "description": "Consistent colour lot-to-lot, made for teams, events and coordinated looks. Soft art silk with a woven stripe border.",
-      "variants": [
-        {
-          "color": "Maroon",
-          "family": "maroon",
-          "hex": "#6E1F2E",
-          "accent": "#D2B06A",
-          "stock": 300
-        },
-        {
-          "color": "Navy",
-          "family": "blue",
-          "hex": "#1E2A4A",
-          "accent": "#D2B06A",
-          "stock": 260
-        },
-        {
-          "color": "Teal",
-          "family": "teal",
-          "hex": "#16626B",
-          "accent": "#E2C98A",
-          "stock": 220
-        }
-      ]
+      ],
+      "images": [
+        "/products/pavalam-coral-uniform-saree/1.jpg"
+      ],
+      "minQuantity": 1,
+      "sourceUrl": "https://www.rathisilks.com/products/pavalam-coral-uniform-saree"
     }
   ]
 }

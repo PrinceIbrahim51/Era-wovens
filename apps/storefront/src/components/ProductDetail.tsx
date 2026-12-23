@@ -25,7 +25,7 @@ function Stepper({ value, min, max, onChange, label }: { value: number; min: num
   );
 }
 
-export function ProductDetail({ product, initialSku }: { product: Product; initialSku?: string }) {
+export function ProductDetail({ product, initialSku, orderMinimum = 1 }: { product: Product; initialSku?: string; orderMinimum?: number }) {
   const start = Math.max(0, product.variants.findIndex((v) => v.sku === initialSku));
   const [active, setActive] = useState(start);
   const [view, setView] = useState<ArtView>('drape');
@@ -72,7 +72,7 @@ export function ProductDetail({ product, initialSku }: { product: Product; initi
         <h1 className="mt-2 font-display text-4xl leading-tight text-plum sm:text-5xl">{product.name}</h1>
         <p className="mt-4 text-2xl font-semibold text-charcoal">{formatPaise(unitPrice)}<span className="text-base font-normal text-muted"> / piece</span></p>
         {/* LEGACY (disabled 2026-12-23): <p className="text-sm text-muted">Inclusive of GST. Shipping calculated at checkout.</p> */}
-        <p className="text-sm text-muted">{minQty > 1 ? `Minimum ${minQty} pieces. ` : ''}Shipping and final total are confirmed with you on WhatsApp.</p>
+        <p className="text-sm text-muted">{minQty > 1 ? `Minimum ${minQty} pieces of this design. ` : ''}{orderMinimum > 1 ? `Minimum order ${orderMinimum} sarees — mix any designs and colours. ` : ''}Shipping and final total are confirmed with you on WhatsApp.</p>
 
         <dl className="mt-6 grid grid-cols-3 gap-3 text-sm">
           {[['Fabric', product.fabric], ['Craft', product.craft], ['Occasion', product.occasion]].map(([k, val]) => (
@@ -148,7 +148,7 @@ export function ProductDetail({ product, initialSku }: { product: Product; initi
               <summary className="flex cursor-pointer list-none items-center justify-between font-semibold">
                 {title}<span aria-hidden className="text-xl text-gold-deep transition group-open:rotate-45">+</span>
               </summary>
-              <p className="mt-3 leading-relaxed text-muted">{body}</p>
+              <p className="mt-3 whitespace-pre-line leading-relaxed text-muted">{body}</p>
             </details>
           ))}
         </div>

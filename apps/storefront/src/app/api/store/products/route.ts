@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { findSku } from '@/lib/static-catalog';
+import { findSku, orderMinimumUnits } from '@/lib/static-catalog';
 
 /** Current name, photo and price for the SKUs in a browser bag. Read-only. */
 export function GET(req: NextRequest) {
@@ -14,5 +14,5 @@ export function GET(req: NextRequest) {
       image: p.images?.[0] ?? null, motif: p.motif, colorHex: v.colorHex, accentHex: v.accentHex, fabric: p.fabric,
     }];
   });
-  return NextResponse.json({ items }, { headers: { 'Cache-Control': 'no-store' } });
+  return NextResponse.json({ items, orderMinimumUnits: orderMinimumUnits() }, { headers: { 'Cache-Control': 'no-store' } });
 }

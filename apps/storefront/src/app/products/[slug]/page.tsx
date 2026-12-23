@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ProductCard } from '@/components/ProductCard';
 import { ProductDetail } from '@/components/ProductDetail';
 import { getProduct, NotFoundError } from '@/lib/server-api';
+import { orderMinimumUnits } from '@/lib/static-catalog';
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ color?: string }> };
 
@@ -48,7 +49,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
           <li aria-current="page" className="text-charcoal">{product.name}</li>
         </ol>
       </nav>
-      <ProductDetail product={product} initialSku={color} />
+      <ProductDetail product={product} initialSku={color} orderMinimum={orderMinimumUnits()} />
       {related.length > 0 && (
         <section className="mt-24" aria-labelledby="related-heading">
           <h2 id="related-heading" className="font-display text-4xl text-plum">You may also like</h2>

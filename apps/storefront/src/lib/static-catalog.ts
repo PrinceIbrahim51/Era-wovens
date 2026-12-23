@@ -40,6 +40,12 @@ const strip = ({ order: _o, featured: _f, ...p }: (typeof products)[number], bul
 
 export class StaticNotFound extends Error {}
 
+/** Minimum pieces per order across all designs (e.g. wholesale "10 sarees per order, mix designs"). */
+export const orderMinimumUnits = (): number => {
+  const n = (seed as { orderMinimumUnits?: number }).orderMinimumUnits;
+  return Number.isInteger(n) && n! > 0 ? n! : 1;
+};
+
 /** Authoritative price lookup for the Order-now flow (never trusts prices sent by the browser). */
 export function findSku(code: string) {
   for (const p of products) {

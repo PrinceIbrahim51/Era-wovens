@@ -25,7 +25,7 @@ export function ownerConfig() {
 
 export function orderText(o: OrderSummary): string {
   const c = o.customer;
-  const lines = o.lines.map((l, i) => `${i + 1}. ${l.name}${l.variant ? ` (${l.variant})` : ''} × ${l.quantity} @ ${formatPaise(l.unitPricePaise)} = ${formatPaise(l.lineTotalPaise)}`);
+  const lines = o.lines.map((l, i) => `${i + 1}. ${l.name}${l.variant ? ` (${l.variant})` : ''} [${l.sku}] × ${l.quantity} @ ${formatPaise(l.unitPricePaise)} = ${formatPaise(l.lineTotalPaise)}`);
   return [
     `🧵 New order ${o.reference} — Era Wovens`,
     '',

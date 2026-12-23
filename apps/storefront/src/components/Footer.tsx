@@ -3,7 +3,9 @@ import { isPreviewMode } from '@/lib/mode';
 import { Logo } from './Logo';
 
 const cols: [string, [string, string][]][] = [
-  ['Shop', [['/collections/kanjivaram-silks', 'Kanjivaram silks'], ['/collections/banarasi-weaves', 'Banarasi weaves'], ['/collections/handloom-cottons', 'Handloom cottons'], ['/collections/linen-organza', 'Linen & organza'], ['/bulk-orders', 'Bulk orders']]],
+  // LEGACY (disabled 2026-12-23): links to the former sample collections.
+  // ['Shop', [['/collections/kanjivaram-silks', 'Kanjivaram silks'], ['/collections/banarasi-weaves', 'Banarasi weaves'], ['/collections/handloom-cottons', 'Handloom cottons'], ['/collections/linen-organza', 'Linen & organza'], ['/bulk-orders', 'Bulk orders']]],
+  ['Shop', [['/collections/all', 'All sarees'], ['/bulk-orders', 'Bulk orders'], ['/cart', 'My bag']]],
   ['Help', [/* LEGACY (disabled 2026-12-23): ['/track', 'Track an order'], */ ['/orders', 'My orders'], ['/faq', 'FAQ'], ['/policies/shipping', 'Shipping'], ['/policies/returns', 'Returns & refunds'], ['/contact', 'Contact us']]],
   ['Era Wovens', [['/about', 'Our craft'], ['/policies/privacy', 'Privacy policy'], ['/policies/terms', 'Terms of use']]],
 ];
@@ -15,7 +17,7 @@ export function Footer() {
         <div>
           <Logo tone="light" size={96} />
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-ivory/75">
-            Handwoven sarees and festive textiles, made for ceremonies large and small.
+            Wholesale sarees for staff uniforms, functions, daily wear and gifting.
           </p>
           <p className="mt-4 max-w-xs rounded-lg border border-gold/40 px-3 py-2 text-xs text-ivory/80">
             {isPreviewMode()

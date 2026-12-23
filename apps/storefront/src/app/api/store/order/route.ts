@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
 import { emailOwner, orderText, ownerConfig, whatsappUrl, type Customer, type OrderSummary, type PricedLine } from '@/lib/order-notify';
-import { findSku } from '@/lib/static-catalog';
+import { findSku, orderMinimumUnits } from '@/lib/static-catalog';
 
 /**
  * Order-now: prices the bag from the server-side catalogue, emails the order to the owner and returns a
@@ -91,6 +91,11 @@ export async function POST(req: NextRequest) {
     });
   }
   if (problems.length) return problem(409, 'CART_INVALID', 'Some items in your bag need attention.', { items: problems });
+  const minimum = orderMinimumUnits();
+  const totalUnits = lines.reduce((n, l) => n + l.quantity, 0);
+  if (totalUnits < minimum) {
+    return problem(422, 'ORDER_MINIMUM_NOT_MET', `The minimum order is ${minimum} sarees — you can mix any designs and colours. Your bag has ${totalUnits}.`, { minimum, units: totalUnits });
+  }
 
   const now = new Date();
   const ymd = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }).replace(/-/g, '').slice(2);

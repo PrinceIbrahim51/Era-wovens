@@ -109,8 +109,15 @@ test('browse, open a product and see its price @mobile', async ({ page }) => {
 test('order now: bag → order form → email + WhatsApp link', async ({ page, context }) => {
   await page.goto('/collections/all');
   await page.locator('article h3 a').first().click();
+  // Order-wide minimum (10 sarees, any designs): add 9 first and check the bag blocks ordering.
+  await page.getByRole('textbox', { name: 'Quantity' }).fill('9');
   await page.getByRole('button', { name: /^Add (\d+ )?to bag$|^Add to bag$/ }).first().click();
   await expect(page.getByText(/Added \d+ to your bag/)).toBeVisible();
+  await page.goto('/cart');
+  await expect(page.getByText('9 / 10 sarees')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Order now' })).toBeDisabled();
+  await page.getByRole('spinbutton').first().fill('10');
+  await expect(page.getByText('Minimum reached — you can order now.')).toBeVisible();
 
   await page.goto('/cart');
   await expect(page.getByText(/Subtotal \(\d+ pieces?\)/)).toBeVisible();

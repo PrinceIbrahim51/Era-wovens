@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { lineIssue, useStoreItems } from '@/app/cart/CartView';
+import { lineIssue, MinimumProgress, useStoreItems } from '@/app/cart/CartView';
 import { WhatsAppIcon } from '@/components/Icons';
 import { useLocalCart } from '@/components/Providers';
 import { formatPaise } from '@/lib/format';
@@ -30,7 +30,7 @@ function validate(f: Form) {
 
 export function OrderNowForm() {
   const cart = useLocalCart();
-  const { items, error: priceError } = useStoreItems(cart.items.map((i) => i.sku));
+  const { items, error: priceError, orderMinimum } = useStoreItems(cart.items.map((i) => i.sku));
   const [form, setForm] = useState<Form>(EMPTY);
   const [touched, setTouched] = useState<Partial<Record<keyof Form, boolean>>>({});
   const [serverErrors, setServerErrors] = useState<Partial<Record<keyof Form, string>>>({});
@@ -134,7 +134,8 @@ export function OrderNowForm() {
 
   const lines = cart.items.map((i) => ({ ...i, item: items?.[i.sku], issue: items ? lineIssue(items[i.sku], i.quantity) : null }));
   const subtotal = lines.reduce((n, l) => n + (l.item ? l.item.unitPricePaise * l.quantity : 0), 0);
-  const blocked = !!priceError || lines.some((l) => l.issue);
+  const belowMinimum = cart.units < orderMinimum;
+  const blocked = !!priceError || lines.some((l) => l.issue) || belowMinimum;
 
   const field = (k: keyof Form, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}, optional = false) => (
     <div>
@@ -207,6 +208,7 @@ export function OrderNowForm() {
           <div className="flex justify-between text-base font-semibold"><dt>Subtotal ({cart.units} pcs)</dt><dd>{formatPaise(subtotal)}</dd></div>
           <div className="flex justify-between text-muted"><dt>Shipping</dt><dd>Confirmed on WhatsApp</dd></div>
         </dl>
+        <MinimumProgress units={cart.units} minimum={orderMinimum} />
         {blocked && <p className="mt-4 text-sm text-danger">Please <Link href="/cart" className="underline">review your bag</Link> before ordering.</p>}
         <button type="submit" className="btn-primary mt-6 w-full py-4" disabled={submitting || blocked || !items}>
           {submitting ? 'Sending your order…' : 'Order now'}

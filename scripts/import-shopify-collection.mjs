@@ -57,15 +57,23 @@ const colourOf = (text) => {
 };
 const FABRICS = ['Kanjivaram', 'Kanchipuram', 'Banarasi', 'Organza', 'Tissue', 'Linen', 'Chanderi', 'Georgette', 'Chiffon', 'Crepe', 'Satin', 'Tussar', 'Cotton', 'Silk'];
 const fabricOf = (text) => {
+  const stated = /fabric\s*:\s*([A-Za-z][A-Za-z \-]{1,30}?)(?=\s*(?:\.|,|\n|$|wholesale|saree))/i.exec(text);
+  if (stated) return stated[1].trim().replace(/\b\w/g, (c) => c.toUpperCase());
   const hit = FABRICS.find((f) => new RegExp(`\\b${f}\\b`, 'i').test(text));
   if (!hit) return 'Saree';
   if (hit === 'Kanjivaram' || hit === 'Kanchipuram') return 'Kanjivaram Silk';
   if (hit === 'Banarasi') return 'Banarasi';
   return hit;
 };
-const OCCASIONS = [['wedding', 'Wedding'], ['bridal', 'Wedding'], ['festive', 'Festive'], ['party', 'Party wear'], ['office', 'Office'], ['casual', 'Everyday']];
+const OCCASIONS = [['uniform', 'Uniforms & daily wear'], ['wedding', 'Wedding'], ['bridal', 'Wedding'], ['festive', 'Festive'], ['party', 'Party wear'], ['office', 'Office'], ['casual', 'Everyday']];
 const occasionOf = (text) => OCCASIONS.find(([k]) => new RegExp(`\\b${k}`, 'i').test(text))?.[1] ?? 'All occasions';
+// "Minimum order: 10 sarees per order — mix any designs" is an order-wide minimum, not per design.
+const orderMinimumOf = (text) => {
+  const m = /minimum order\s*:?\s*(\d{1,3})\s*(?:sarees?|pieces?|pcs)?\s*per order/i.exec(text);
+  return m ? parseInt(m[1], 10) : null;
+};
 const minimumOf = (text) => {
+  if (orderMinimumOf(text)) return 1;
   const m = /(?:minimum|min\.?|moq)\s*(?:order\s*)?(?:of\s*|qty\s*|quantity\s*)?[:\-]?\s*(\d{1,3})/i.exec(text);
   return m ? Math.max(1, parseInt(m[1], 10)) : defaultMin;
 };
@@ -85,6 +93,7 @@ async function download(url, file) {
 const collections = new Map();
 const products = [];
 const usedSlugs = new Set();
+const orderMinimums = new Set();
 let imageBytes = 0;
 
 for (const sp of shopifyProducts) {
@@ -93,11 +102,14 @@ for (const sp of shopifyProducts) {
   const title = String(sp.title ?? '').trim();
   const text = [title, sp.product_type, ...(Array.isArray(sp.tags) ? sp.tags : String(sp.tags ?? '').split(',')), stripHtml(sp.body_html)].join(' ');
 
-  let slug = slugify(sp.handle || title).slice(0, 110).replace(/-+$/, '');
+  let slug = slugify(title || sp.handle).slice(0, 110).replace(/-+$/, '');
   while (usedSlugs.has(slug)) slug = `${slug.slice(0, 104)}-${usedSlugs.size}`;
   usedSlugs.add(slug);
 
-  const typeName = String(sp.product_type ?? '').trim() || 'Sarees';
+  const rawType = String(sp.product_type ?? '').trim() || 'Sarees';
+  const typeName = /s$/i.test(rawType) ? rawType : `${rawType}s`;
+  const om = orderMinimumOf(text);
+  if (om) orderMinimums.add(om);
   const colSlug = slugify(typeName).slice(0, 70) || 'sarees';
   if (!collections.has(colSlug)) collections.set(colSlug, { slug: colSlug, name: typeName, description: `${typeName} from our bulk-order range.`, bulk: false });
 
@@ -107,7 +119,7 @@ for (const sp of shopifyProducts) {
     const named = vt && vt.toLowerCase() !== 'default title';
     const colour = colourOf(named ? vt : title) ?? productColour;
     return {
-      sku: `RS-${v.id ?? slugify(`${slug}-${vt}`)}`.slice(0, 60),
+      sku: (/^[A-Za-z0-9._-]{2,60}$/.test(String(v.sku ?? '')) ? String(v.sku) : `RS-${v.id ?? slugify(`${slug}-${vt}`)}`).slice(0, 60),
       color: named ? vt : (colour ? colour[0].replace(/\b\w/g, (c) => c.toUpperCase()) : ''),
       family: colour?.[1] ?? '',
       hex: colour?.[2] ?? (named ? '' : '#7A5B23'),
@@ -152,7 +164,8 @@ for (const sp of shopifyProducts) {
     price: minPrice,
     bulkPrice: minPrice,
     motif: 'plain',
-    description: stripHtml(sp.body_html).slice(0, 1500) || `${title}.`,
+    // Drop lines that only make sense on the supplier's own site (e.g. their chat button).
+    description: stripHtml(sp.body_html).split('\n').filter((l) => !/chat button|on this page/i.test(l)).join('\n').slice(0, 1500) || `${title}.`,
     variants: mappedVariants,
     images,
     minQuantity: minimumOf(text),
@@ -163,10 +176,18 @@ for (const sp of shopifyProducts) {
 
 const out = join(storefront, 'src/data/catalog.json');
 if (existsSync(out)) copyFileSync(out, join(storefront, 'src/data/catalog.previous.json'));
+const orderMinimumUnits = orderMinimums.size ? Math.max(...orderMinimums) : undefined;
+function orderMinimumUnitsHint() {
+  return orderMinimumUnits
+    ? `Our full bulk-order range. Minimum ${orderMinimumUnits} sarees per order — mix any designs and colours.`
+    : 'Our full bulk-order range. Mix styles in one order; minimums are shown on each saree.';
+}
 const catalogue = {
+  ...(orderMinimumUnits ? { orderMinimumUnits } : {}),
   _note: `Imported from a Shopify collection export on ${new Date().toISOString().slice(0, 10)} (source: ${source}). Era Wovens is authorised to resell these products. Re-run scripts/import-shopify-collection.mjs to refresh.`,
-  collections: [...collections.values(), { slug: 'bulk-orders', name: 'Bulk Orders', description: 'Our full bulk-order range. Mix styles in one order; minimums are shown on each saree.', bulk: true }],
+  collections: [...collections.values(), { slug: 'bulk-orders', name: 'Bulk Orders', description: orderMinimumUnitsHint(), bulk: true }],
   products,
 };
 writeFileSync(out, JSON.stringify(catalogue, null, 2) + '\n');
+if (orderMinimumUnits) console.log(`Order-wide minimum: ${orderMinimumUnits} pieces (designs can be mixed)`);
 console.log(`\nWrote ${products.length} products in ${collections.size} collection(s) to ${out}${skipImages ? '' : `; ${(imageBytes / 1e6).toFixed(1)} MB of photos`}`);
