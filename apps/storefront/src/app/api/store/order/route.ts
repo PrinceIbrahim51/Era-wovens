@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
-import { emailOwner, orderText, ownerConfig, whatsappUrl, type Customer, type OrderSummary, type PricedLine } from '@/lib/order-notify';
+import { emailOwner, formsubmitRelay, orderText, ownerConfig, whatsappUrl, type Customer, type OrderSummary, type PricedLine } from '@/lib/order-notify';
 import { findSku, orderMinimumUnits } from '@/lib/static-catalog';
 
 /**
@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
   if (str(body.website, 200)) return NextResponse.json({ reference: 'ERA-OK' }); // honeypot: silently drop bots
 
   const cfg = ownerConfig();
-  if (!cfg.whatsapp && !(cfg.email && cfg.resendKey)) {
+  if (!cfg.whatsapp && !cfg.email) {
     return problem(503, 'ORDERING_NOT_CONFIGURED', 'Online ordering is being set up. Please contact us directly for now.');
   }
 
@@ -109,7 +109,9 @@ export async function POST(req: NextRequest) {
   };
 
   over(placed, ip, 5, true);
-  const emailStatus = await emailOwner(order);
+  // Resend (server-side) only if a key is configured; otherwise the browser relays via FormSubmit.
+  const relay = cfg.resendKey ? null : formsubmitRelay(order);
+  const emailStatus = cfg.resendKey ? await emailOwner(order) : relay ? 'relay' : 'not_configured';
   const text = orderText(order);
   console.info(`Order ${order.reference}: ${order.units} pcs, email=${emailStatus}, whatsapp=${cfg.whatsapp ? 'link' : 'not_configured'}`);
   return NextResponse.json({
@@ -117,6 +119,7 @@ export async function POST(req: NextRequest) {
     units: order.units,
     subtotalPaise: order.subtotalPaise,
     emailStatus,
+    emailRelay: relay,
     whatsappUrl: cfg.whatsapp ? whatsappUrl(cfg.whatsapp, text) : null,
   }, { status: 201, headers: { 'Cache-Control': 'no-store' } });
 }

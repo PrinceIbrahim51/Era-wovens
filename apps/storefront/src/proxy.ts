@@ -14,7 +14,8 @@ export function proxy(request: NextRequest) {
     `style-src 'self' 'unsafe-inline'`,
     `img-src 'self' data: blob: https://*.razorpay.com`,
     `font-src 'self'`,
-    `connect-src 'self' https://*.razorpay.com${dev ? ' ws:' : ''}`,
+    // formsubmit.co: order emails relayed from the browser (Order-now flow).
+    `connect-src 'self' https://formsubmit.co https://*.razorpay.com${dev ? ' ws:' : ''}`,
     `frame-src https://api.razorpay.com https://checkout.razorpay.com`,
     `frame-ancestors 'none'`,
     `form-action 'self'`,

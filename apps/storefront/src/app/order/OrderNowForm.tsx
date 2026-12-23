@@ -13,7 +13,24 @@ const STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Prad
 
 type Form = { name: string; phone: string; email: string; address: string; city: string; state: string; pincode: string; notes: string };
 const EMPTY: Form = { name: '', phone: '', email: '', address: '', city: '', state: '', pincode: '', notes: '' };
-type Result = { reference: string; units: number; subtotalPaise: number; emailStatus: 'sent' | 'not_configured' | 'failed'; whatsappUrl: string | null };
+type Result = { reference: string; units: number; subtotalPaise: number; emailStatus: 'sent' | 'not_configured' | 'failed' | 'relay'; whatsappUrl: string | null };
+type Relay = { endpoint: string; fields: Record<string, string> } | null;
+
+/** Emails the order to the owner through FormSubmit (no account needed; activated once by the owner). */
+async function relayEmail(relay: Relay): Promise<'sent' | 'failed'> {
+  if (!relay || !/^https:\/\/formsubmit\.co\/ajax\//.test(relay.endpoint)) return 'failed';
+  try {
+    const res = await fetch(relay.endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(relay.fields),
+    });
+    const body = (await res.json().catch(() => ({}))) as { success?: string | boolean };
+    return res.ok && String(body.success) === 'true' ? 'sent' : 'failed';
+  } catch {
+    return 'failed';
+  }
+}
 const RESULT_KEY = 'erawovens.lastOrder';
 
 function validate(f: Form) {
@@ -82,11 +99,14 @@ export function OrderNowForm() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
-      const r = body as unknown as Result;
+      const r = body as unknown as Result & { emailRelay?: Relay };
+      // Open WhatsApp straight away (inside the click's async chain), then relay the email.
+      if (r.whatsappUrl) window.open(r.whatsappUrl, '_blank', 'noopener');
+      if (r.emailStatus === 'relay') r.emailStatus = await relayEmail(r.emailRelay ?? null);
+      delete r.emailRelay;
       setResult(r);
       try { sessionStorage.setItem(RESULT_KEY, JSON.stringify(r)); } catch { /* ignore */ }
       cart.clear();
-      if (r.whatsappUrl) window.open(r.whatsappUrl, '_blank', 'noopener');
       window.scrollTo({ top: 0 });
     } catch {
       setBanner('You appear to be offline. Check your connection and try again.');
@@ -112,7 +132,7 @@ export function OrderNowForm() {
           </div>
         )}
         <p className="mt-6 text-sm text-muted">
-          {result.emailStatus === 'sent' ? 'We also emailed your order to our team. ' : ''}
+          {result.emailStatus === 'sent' ? 'We also emailed your order to our team. ' : result.whatsappUrl ? 'Please make sure you tap Send in WhatsApp so we receive your order. ' : ''}
           We’ll confirm availability, delivery charges and payment with you shortly.
         </p>
         <div className="mt-8 flex justify-center gap-3">

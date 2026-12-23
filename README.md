@@ -67,20 +67,22 @@ Since 2026-12-23 the storefront takes orders without online payment:
 1. Customers add sarees to a **bag kept in their browser** and tap **Order now**.
 2. `/order` collects name, mobile/WhatsApp number, delivery address and notes.
 3. `POST /api/store/order` re-prices the bag from the server-side catalogue (browser prices are never used), checks minimum quantities and stock, then
-   * **emails the order to the owner** through [Resend](https://resend.com), and
+   * **emails the order to the owner** (FormSubmit by default; Resend if a key is configured), and
    * returns a **pre-filled WhatsApp chat** (`wa.me`) to the owner's number, which opens on the customer's phone ready to send.
 4. Era Wovens confirms availability, delivery charges and payment with the customer directly. No payment is taken on the site and no orders are stored on the server (the email is the record).
 
-Set these in the Vercel project (Settings → Environment Variables), then redeploy:
+Set these in the Vercel project (Settings → Environment Variables, Production + Preview), then **redeploy**:
 
 | Variable | Example | Notes |
 |---|---|---|
-| `OWNER_WHATSAPP_NUMBER` | `919876543210` | Country code + number, digits only |
 | `OWNER_EMAIL` | `orders@yourdomain.com` | Where order emails go |
-| `RESEND_API_KEY` | `re_…` | Secret. On Resend's free plan without a verified domain, emails can only go to the address you signed up with — sign up with `OWNER_EMAIL` or verify your domain |
-| `ORDER_EMAIL_FROM` | `Era Wovens <orders@yourdomain.com>` | Optional; needs a verified domain. Default `onboarding@resend.dev` |
+| `OWNER_WHATSAPP_NUMBER` | `919876543210` | Country code + number, digits only |
+| `OWNER_FORMSUBMIT_ID` | `a1b2c3d4…` | Optional: the random ID FormSubmit emails after activation; hides the address from the page |
+| `RESEND_API_KEY` | `re_…` | Optional: send email server-side via Resend instead of FormSubmit |
 
-Until `OWNER_WHATSAPP_NUMBER` (or both `OWNER_EMAIL` and `RESEND_API_KEY`) is set, "Order now" answers "Online ordering is being set up".
+**Email without any account (default): FormSubmit.** The order is emailed through [FormSubmit](https://formsubmit.co) — no sign-up and no API key. The first time an order is placed, FormSubmit sends the owner an email with an **Activate Form** button; click it once, and every later order arrives as a neat table email (subject `New order ERA-… — N sarees, ₹… — Customer`). The order details are built and priced on the server; the customer's browser forwards them to FormSubmit.
+
+Until `OWNER_WHATSAPP_NUMBER` or `OWNER_EMAIL` is set, "Order now" answers "Online ordering is being set up".
 
 **Catalogue.** Products live in `apps/storefront/src/data/catalog.json` — currently the 13 Rathi Silks bulk-order uniform sarees (₹520 each), imported 2026-12-23, with a **minimum of 10 sarees per order across any designs** (`orderMinimumUnits`), enforced in the bag, on the order page and by the server. Order emails and WhatsApp messages include each saree's supplier code (e.g. `WSR2191`). To load the Rathi Silks bulk-order range (Era Wovens is authorised to resell it), save `https://www.rathisilks.com/collections/bulk-order/products.json` from a browser and run:
 

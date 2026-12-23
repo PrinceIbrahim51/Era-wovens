@@ -138,6 +138,12 @@ test('order now: bag → order form → email + WhatsApp link', async ({ page, c
 
   // Serve wa.me locally so the test never reaches WhatsApp (and works offline).
   await context.route('https://wa.me/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p>WhatsApp stub</p>' }));
+  // Capture the FormSubmit email relay instead of sending a real email.
+  const relayed: Record<string, string>[] = [];
+  await context.route('https://formsubmit.co/**', async (r) => {
+    relayed.push(JSON.parse(r.request().postData() ?? '{}'));
+    await r.fulfill({ status: 200, contentType: 'application/json', body: '{"success":"true","message":"The form was submitted successfully."}' });
+  });
   const popup = context.waitForEvent('page', { timeout: 10_000 }).catch(() => null);
   await page.getByRole('button', { name: 'Order now' }).click();
   await expect(page.getByRole('heading', { name: 'Thank you!' })).toBeVisible({ timeout: 15_000 });
@@ -145,6 +151,14 @@ test('order now: bag → order form → email + WhatsApp link', async ({ page, c
   const wa = page.getByRole('link', { name: 'Send order on WhatsApp' });
   await expect(wa).toHaveAttribute('href', /^https:\/\/wa\.me\/\d{10,15}\?text=.*New%20order%20ERA-/);
   await expect(page.getByText('We also emailed your order to our team.')).toBeVisible();
+  if (!process.env.E2E_EXPECT_RESEND) {
+    expect(relayed).toHaveLength(1);
+    expect(relayed[0]!['Order reference']).toMatch(/^ERA-/);
+    expect(relayed[0]!['Customer name']).toBe('Asha Rao');
+    expect(relayed[0]!['Total pieces']).toBe('10');
+    expect(relayed[0]!.Sarees).toContain('× 10');
+    expect(relayed[0]!._subject).toContain('New order ERA-');
+  }
   const opened = await popup;
   expect(opened, 'WhatsApp should open in a new tab').not.toBeNull();
   expect(opened!.url()).toMatch(/^https:\/\/wa\.me\/\d+\?text=/);

@@ -2,12 +2,16 @@ import 'server-only';
 import { formatPaise } from './format';
 
 /**
- * Order-now flow: the order is delivered to the owner by email (Resend) and by a pre-filled
- * WhatsApp chat (wa.me link opened on the customer's device). Configuration is server-side only:
- *   OWNER_EMAIL            where order emails go
- *   OWNER_WHATSAPP_NUMBER  owner's WhatsApp number with country code, digits only (e.g. 919876543210)
- *   RESEND_API_KEY         API key from resend.com
- *   ORDER_EMAIL_FROM       optional sender, default "Era Wovens Orders <onboarding@resend.dev>"
+ * Order-now flow: the order is delivered to the owner by email and by a pre-filled WhatsApp chat
+ * (wa.me link opened on the customer's device). Server-side configuration (Vercel env vars):
+ *   OWNER_EMAIL             where order emails go
+ *   OWNER_WHATSAPP_NUMBER   owner's WhatsApp number with country code, digits only (e.g. 919876543210)
+ *   OWNER_FORMSUBMIT_ID     optional: the random ID FormSubmit emails after activation, used instead of
+ *                           the email address so the address isn't visible in the page
+ * Email delivery, simplest first:
+ *   - default: FormSubmit (formsubmit.co) — no account or key; the owner clicks "Activate" once in the
+ *     first email FormSubmit sends. The customer's browser relays the server-built order to FormSubmit.
+ *   - optional: RESEND_API_KEY (+ ORDER_EMAIL_FROM) — if set, the server sends via Resend instead.
  */
 export interface PricedLine { sku: string; name: string; variant: string; quantity: number; unitPricePaise: number; lineTotalPaise: number; url: string }
 export interface Customer { name: string; phone: string; email?: string; address: string; city: string; state: string; pincode: string; notes?: string }
@@ -19,6 +23,7 @@ export function ownerConfig() {
     email: process.env.OWNER_EMAIL?.trim() || null,
     whatsapp: /^\d{10,15}$/.test(whatsapp) ? whatsapp : null,
     resendKey: process.env.RESEND_API_KEY?.trim() || null,
+    formsubmitTarget: process.env.OWNER_FORMSUBMIT_ID?.trim() || process.env.OWNER_EMAIL?.trim() || null,
     from: process.env.ORDER_EMAIL_FROM?.trim() || 'Era Wovens Orders <onboarding@resend.dev>',
   };
 }
@@ -62,7 +67,33 @@ ${c.notes ? `<h3 style="color:#352433;margin-bottom:4px">Notes</h3><p style="mar
 </div>`;
 }
 
-export type EmailStatus = 'sent' | 'not_configured' | 'failed';
+export type EmailStatus = 'sent' | 'not_configured' | 'failed' | 'relay';
+
+/** FormSubmit request the customer's browser sends to email the order to the owner. */
+export function formsubmitRelay(o: OrderSummary) {
+  const target = ownerConfig().formsubmitTarget;
+  if (!target) return null;
+  const c = o.customer;
+  return {
+    endpoint: `https://formsubmit.co/ajax/${encodeURIComponent(target)}`,
+    fields: {
+      _subject: `New order ${o.reference} — ${o.units} sarees, ${formatPaise(o.subtotalPaise)} — ${c.name}`,
+      _template: 'table',
+      _captcha: 'false',
+      ...(c.email ? { _replyto: c.email } : {}),
+      'Order reference': o.reference,
+      Sarees: o.lines.map((l, i) => `${i + 1}. ${l.name}${l.variant ? ` (${l.variant})` : ''} [${l.sku}] × ${l.quantity} @ ${formatPaise(l.unitPricePaise)} = ${formatPaise(l.lineTotalPaise)}`).join('\n'),
+      'Total pieces': String(o.units),
+      Subtotal: `${formatPaise(o.subtotalPaise)} (shipping & final total to be confirmed)`,
+      'Customer name': c.name,
+      'Phone / WhatsApp': c.phone,
+      'Customer email': c.email ?? '—',
+      'Delivery address': `${c.address}, ${c.city}, ${c.state} ${c.pincode}`,
+      Notes: c.notes ?? '—',
+      'Placed at': new Date(o.placedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST',
+    },
+  };
+}
 
 export async function emailOwner(o: OrderSummary): Promise<EmailStatus> {
   const cfg = ownerConfig();
