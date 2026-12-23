@@ -60,6 +60,38 @@ Demo coupons: `WELCOME10` (10% off retail ≥ ₹2,000, max ₹1,000), `FESTIVE5
 
 **Online payments (optional):** add your Razorpay **test** keys to `.env` (`RAZORPAY_KEY_ID=rzp_test_…`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`), set `RAZORPAY_ENABLED=true`, restart. Point a Razorpay test webhook (`payment.captured`, `order.paid`, `payment.failed`) at `https://<public-host>/api/v1/webhooks/razorpay`. Without keys the storefront shows online payment as unavailable and COD works.
 
+## Order-now flow (live site)
+
+Since 2026-12-23 the storefront takes orders without online payment:
+
+1. Customers add sarees to a **bag kept in their browser** and tap **Order now**.
+2. `/order` collects name, mobile/WhatsApp number, delivery address and notes.
+3. `POST /api/store/order` re-prices the bag from the server-side catalogue (browser prices are never used), checks minimum quantities and stock, then
+   * **emails the order to the owner** through [Resend](https://resend.com), and
+   * returns a **pre-filled WhatsApp chat** (`wa.me`) to the owner's number, which opens on the customer's phone ready to send.
+4. Era Wovens confirms availability, delivery charges and payment with the customer directly. No payment is taken on the site and no orders are stored on the server (the email is the record).
+
+Set these in the Vercel project (Settings → Environment Variables), then redeploy:
+
+| Variable | Example | Notes |
+|---|---|---|
+| `OWNER_WHATSAPP_NUMBER` | `919876543210` | Country code + number, digits only |
+| `OWNER_EMAIL` | `orders@yourdomain.com` | Where order emails go |
+| `RESEND_API_KEY` | `re_…` | Secret. On Resend's free plan without a verified domain, emails can only go to the address you signed up with — sign up with `OWNER_EMAIL` or verify your domain |
+| `ORDER_EMAIL_FROM` | `Era Wovens <orders@yourdomain.com>` | Optional; needs a verified domain. Default `onboarding@resend.dev` |
+
+Until `OWNER_WHATSAPP_NUMBER` (or both `OWNER_EMAIL` and `RESEND_API_KEY`) is set, "Order now" answers "Online ordering is being set up".
+
+**Catalogue.** Products live in `apps/storefront/src/data/catalog.json`. To load the Rathi Silks bulk-order range (Era Wovens is authorised to resell it), save `https://www.rathisilks.com/collections/bulk-order/products.json` from a browser and run:
+
+```bash
+node scripts/import-shopify-collection.mjs products.json --min 1   # --min = default minimum pieces when a product doesn't state one
+```
+
+This writes the catalogue (names, per-option prices, descriptions, colours, minimums) and downloads up to 3 photos per saree into `apps/storefront/public/products/`. Compare-at/MRP prices are not shown.
+
+**Legacy code.** The earlier backend checkout (cart-service, server quotes, COD, Razorpay test payments, order tracking, catalogue-preview mode) is kept in the storefront source **commented out** under `LEGACY (disabled 2026-12-23)` headers, and the Java services under `services/` are unchanged but no longer used by the site. Each block says how to restore it.
+
 ## Hosted catalogue preview (Vercel)
 
 `apps/storefront` is deployed to Vercel as **https://era-wovens.vercel.app** (project `era-wovens`, root directory `apps/storefront`, production branch = this repo's default branch).

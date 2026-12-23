@@ -8,6 +8,8 @@ export interface Variant {
   colorHex: string;
   accentHex: string;
   inStock: boolean | null;
+  /** Set when a variant's price differs from the product price. */
+  pricePaise?: number;
 }
 
 export interface Product {
@@ -27,6 +29,11 @@ export interface Product {
   variants: Variant[];
   description?: string;
   maxPerOrder?: number;
+  /** Product photos (paths under /public). When absent, the drawn ProductArt is shown. */
+  images?: string[];
+  /** Minimum pieces per line for the Order-now flow. */
+  minQuantity?: number;
+  sourceUrl?: string;
 }
 
 export type Motif = 'temple' | 'checks' | 'butta' | 'floral' | 'jaal' | 'paisley' | 'stripes' | 'plain';

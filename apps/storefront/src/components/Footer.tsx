@@ -4,7 +4,7 @@ import { Logo } from './Logo';
 
 const cols: [string, [string, string][]][] = [
   ['Shop', [['/collections/kanjivaram-silks', 'Kanjivaram silks'], ['/collections/banarasi-weaves', 'Banarasi weaves'], ['/collections/handloom-cottons', 'Handloom cottons'], ['/collections/linen-organza', 'Linen & organza'], ['/bulk-orders', 'Bulk orders']]],
-  ['Help', [['/track', 'Track an order'], ['/orders', 'My orders'], ['/faq', 'FAQ'], ['/policies/shipping', 'Shipping'], ['/policies/returns', 'Returns & refunds'], ['/contact', 'Contact us']]],
+  ['Help', [/* LEGACY (disabled 2026-12-23): ['/track', 'Track an order'], */ ['/orders', 'My orders'], ['/faq', 'FAQ'], ['/policies/shipping', 'Shipping'], ['/policies/returns', 'Returns & refunds'], ['/contact', 'Contact us']]],
   ['Era Wovens', [['/about', 'Our craft'], ['/policies/privacy', 'Privacy policy'], ['/policies/terms', 'Terms of use']]],
 ];
 
@@ -20,7 +20,8 @@ export function Footer() {
           <p className="mt-4 max-w-xs rounded-lg border border-gold/40 px-3 py-2 text-xs text-ivory/80">
             {isPreviewMode()
               ? 'Catalogue preview: sample styles with original illustrative artwork. Ordering opens soon.'
-              : 'Preview build: sample catalogue with original illustrative artwork. Online payments run in Razorpay test mode — no real money moves.'}
+              // LEGACY (disabled 2026-12-23): 'Preview build: … Online payments run in Razorpay test mode — no real money moves.'
+              : 'Order online and we confirm availability, delivery and payment with you on WhatsApp. No payment is taken on this website.'}
           </p>
         </div>
         {cols.map(([title, links]) => (

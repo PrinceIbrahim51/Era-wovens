@@ -124,7 +124,7 @@ export function HeaderClient({ collections }: { collections: Collection[] }) {
             ))}
             <li><Link className="block rounded-lg px-3 py-3 font-display text-xl text-plum hover:bg-ivory-deep" href="/bulk-orders">Bulk orders</Link></li>
             <li className="zari-rule my-3" aria-hidden />
-            {[['/collections/all', 'All sarees'], ['/orders', 'My orders'], ['/track', 'Track an order'], ['/about', 'Our craft'], ['/faq', 'Help & FAQ'], ['/contact', 'Contact']].map(([href, label]) => (
+            {[['/collections/all', 'All sarees'], ['/cart', 'My bag'], /* LEGACY (disabled 2026-12-23): ['/orders', 'My orders'], ['/track', 'Track an order'], */ ['/about', 'Our craft'], ['/faq', 'Help & FAQ'], ['/contact', 'Contact']].map(([href, label]) => (
               <li key={href}><Link className="block rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-ivory-deep" href={href!}>{label}</Link></li>
             ))}
           </ul>

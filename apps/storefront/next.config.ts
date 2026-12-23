@@ -1,15 +1,17 @@
 import type { NextConfig } from 'next';
 
-const gateway = process.env.GATEWAY_URL;
+// LEGACY (disabled 2026-12-23): backend API gateway hookup. The Order-now flow needs no gateway.
+// const gateway = process.env.GATEWAY_URL;
 
 const config: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   // The browser talks to same-origin /api/v1/*; Next proxies to the gateway, keeping the guest cookie first-party.
   // Without GATEWAY_URL the site runs in catalogue preview mode (see src/lib/mode.ts).
-  async rewrites() {
-    return gateway ? { beforeFiles: [{ source: '/api/v1/:path*', destination: `${gateway}/api/v1/:path*` }], afterFiles: [], fallback: [] } : [];
-  },
+  // LEGACY (disabled 2026-12-23):
+  // async rewrites() {
+  //   return gateway ? { beforeFiles: [{ source: '/api/v1/:path*', destination: `${gateway}/api/v1/:path*` }], afterFiles: [], fallback: [] } : [];
+  // },
   async headers() {
     return [{
       source: '/:path*',

@@ -12,7 +12,8 @@ export default function WishlistPage() {
   useEffect(() => { document.title = 'Wishlist · Era Wovens'; }, []);
   useEffect(() => {
     if (!slugs.length) { setProducts([]); return; }
-    api<Product[]>(`/api/v1/catalog/products/batch?slugs=${encodeURIComponent(slugs.join(','))}`)
+    // LEGACY (disabled 2026-12-23): api<Product[]>(`/api/v1/catalog/products/batch?slugs=${encodeURIComponent(slugs.join(','))}`)
+    api<Product[]>(`/api/store/catalog?slugs=${encodeURIComponent(slugs.join(','))}`)
       .then((list) => setProducts(slugs.map((s) => list.find((p) => p.slug === s)).filter((p): p is Product => !!p)))
       .catch(() => setProducts([]));
   }, [slugs]);

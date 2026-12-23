@@ -66,8 +66,10 @@ export default async function Home() {
           {[
             [LoomIcon, 'Handwoven & handloom', 'Craft details on every product'],
             [TruckIcon, 'Free shipping over ₹2,999', 'Across serviceable PIN codes'],
-            [BoxIcon, 'Cash on delivery', 'On eligible orders'],
-            [ShieldIcon, 'Secure checkout', 'Prices verified server-side'],
+            // LEGACY (disabled 2026-12-23): [BoxIcon, 'Cash on delivery', 'On eligible orders'],
+            // LEGACY (disabled 2026-12-23): [ShieldIcon, 'Secure checkout', 'Prices verified server-side'],
+            [BoxIcon, 'Order in a minute', 'Straight to us on WhatsApp'],
+            [ShieldIcon, 'No advance payment', 'We confirm everything first'],
           ].map(([Icon, title, sub]) => {
             const I = Icon as typeof LoomIcon;
             return (

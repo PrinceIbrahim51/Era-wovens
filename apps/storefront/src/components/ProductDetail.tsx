@@ -4,7 +4,8 @@ import { formatPaise } from '@/lib/format';
 import type { Product } from '@/lib/types';
 import { Badges } from './Badges';
 import { HeartIcon, TruckIcon } from './Icons';
-import { ProductArt, type ArtView } from './ProductArt';
+import { type ArtView } from './ProductArt';
+import { ProductImage } from './ProductImage';
 import { useWishlist } from './Providers';
 import { useAddToCart } from './useAddToCart';
 
@@ -28,31 +29,40 @@ export function ProductDetail({ product, initialSku }: { product: Product; initi
   const start = Math.max(0, product.variants.findIndex((v) => v.sku === initialSku));
   const [active, setActive] = useState(start);
   const [view, setView] = useState<ArtView>('drape');
-  const [qty, setQty] = useState(1);
-  const [bulkQty, setBulkQty] = useState(BULK_MIN);
+  const minQty = product.minQuantity ?? 1;
+  const [qty, setQty] = useState(minQty);
+  // LEGACY (disabled 2026-12-23): separate bulk quantity for the backend bulk bag.
+  // const [bulkQty, setBulkQty] = useState(BULK_MIN);
   const v = product.variants[active] ?? product.variants[0]!;
   const { add, pending, open } = useAddToCart();
   const { has, toggle } = useWishlist();
   const soldOut = v.inStock === false;
-  const max = product.maxPerOrder ?? 5;
+  // LEGACY (disabled 2026-12-23): retail per-order cap enforced by the backend cart.
+  // const max = product.maxPerOrder ?? 5;
+  const max = 500;
+  const unitPrice = v.pricePaise ?? product.pricePaise;
+  const photos = product.images ?? [];
+  const thumbs: [ArtView, string][] = photos.length ? VIEWS.slice(0, Math.min(photos.length, 3)) : VIEWS;
+  const hasSwatches = product.variants.length > 1;
+  const colourLabel = product.variants.some((x) => x.colorHex) ? 'Colour' : 'Option';
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
       {/* Gallery */}
       <div className="lg:sticky lg:top-28 lg:self-start">
         <div className="overflow-hidden rounded-[24px] bg-ivory-deep">
-          <ProductArt uid={`pdp-${v.sku}`} view={view} motif={product.motif} base={v.colorHex} accent={v.accentHex}
-            className="aspect-[4/5] w-full" title={`${product.name} in ${v.colorName}, ${VIEWS.find(([k]) => k === view)?.[1]} (illustration)`} />
+          <ProductImage uid={`pdp-${v.sku}`} view={view} product={product} variant={v} priority sizes="(max-width: 1024px) 100vw, 55vw"
+            className="aspect-[4/5] w-full" title={photos.length ? `${product.name}${v.colorName ? ` — ${v.colorName}` : ''}` : `${product.name} in ${v.colorName}, ${VIEWS.find(([k]) => k === view)?.[1]} (illustration)`} />
         </div>
-        <div className="mt-4 grid grid-cols-3 gap-3" role="group" aria-label="Choose image">
-          {VIEWS.map(([key, label]) => (
+        {thumbs.length > 1 && <div className="mt-4 grid grid-cols-3 gap-3" role="group" aria-label="Choose image">
+          {thumbs.map(([key, label]) => (
             <button key={key} type="button" onClick={() => setView(key)} aria-pressed={view === key} aria-label={label}
               className={`overflow-hidden rounded-xl ring-offset-2 ring-offset-ivory transition ${view === key ? 'ring-2 ring-plum' : 'opacity-80 hover:opacity-100'}`}>
-              <ProductArt uid={`thumb-${v.sku}`} view={key} motif={product.motif} base={v.colorHex} accent={v.accentHex} className="aspect-[4/5] w-full" />
+              <ProductImage uid={`thumb-${v.sku}`} view={key} product={product} variant={v} sizes="20vw" className="aspect-[4/5] w-full" title={photos.length ? `${product.name} photo` : label} />
             </button>
           ))}
-        </div>
-        <p className="mt-3 text-xs text-muted">Illustrative artwork generated from the weave and colourway. Product photography to follow.</p>
+        </div>}
+        {!photos.length && <p className="mt-3 text-xs text-muted">Illustrative artwork generated from the weave and colourway. Product photography to follow.</p>}
       </div>
 
       {/* Details */}
@@ -60,8 +70,9 @@ export function ProductDetail({ product, initialSku }: { product: Product; initi
         <Badges product={product} />
         <p className="eyebrow mt-4">{product.collection.name}</p>
         <h1 className="mt-2 font-display text-4xl leading-tight text-plum sm:text-5xl">{product.name}</h1>
-        <p className="mt-4 text-2xl font-semibold text-charcoal">{formatPaise(product.pricePaise)}</p>
-        <p className="text-sm text-muted">Inclusive of GST. Shipping calculated at checkout.</p>
+        <p className="mt-4 text-2xl font-semibold text-charcoal">{formatPaise(unitPrice)}<span className="text-base font-normal text-muted"> / piece</span></p>
+        {/* LEGACY (disabled 2026-12-23): <p className="text-sm text-muted">Inclusive of GST. Shipping calculated at checkout.</p> */}
+        <p className="text-sm text-muted">{minQty > 1 ? `Minimum ${minQty} pieces. ` : ''}Shipping and final total are confirmed with you on WhatsApp.</p>
 
         <dl className="mt-6 grid grid-cols-3 gap-3 text-sm">
           {[['Fabric', product.fabric], ['Craft', product.craft], ['Occasion', product.occasion]].map(([k, val]) => (
@@ -69,23 +80,28 @@ export function ProductDetail({ product, initialSku }: { product: Product; initi
           ))}
         </dl>
 
-        <fieldset className="mt-8">
-          <legend className="label">Colour: <span className="font-normal text-muted">{v.colorName}{soldOut ? ' — sold out' : ''}</span></legend>
+        {hasSwatches && <fieldset className="mt-8">
+          <legend className="label">{colourLabel}: <span className="font-normal text-muted">{v.colorName}{soldOut ? ' — sold out' : ''}</span></legend>
           <div className="mt-2 flex flex-wrap gap-3">
-            {product.variants.map((x, i) => (
+            {product.variants.map((x, i) => x.colorHex ? (
               <button key={x.sku} type="button" onClick={() => setActive(i)} aria-pressed={i === active}
                 aria-label={`${x.colorName}${x.inStock === false ? ' (sold out)' : ''}`}
                 className={`relative h-11 w-11 rounded-full ring-offset-2 ring-offset-ivory transition ${i === active ? 'ring-2 ring-plum' : 'ring-1 ring-line hover:ring-plum/50'}`}
                 style={{ background: `linear-gradient(135deg, ${x.colorHex} 60%, ${x.accentHex} 60%)` }}>
                 {x.inStock === false && <span aria-hidden className="absolute inset-0 m-auto h-px w-full rotate-45 bg-charcoal/70" />}
               </button>
+            ) : (
+              <button key={x.sku} type="button" onClick={() => setActive(i)} aria-pressed={i === active}
+                className={`rounded-full border px-4 py-2 text-sm transition ${i === active ? 'border-plum bg-plum text-ivory' : 'border-line bg-white hover:border-plum/50'} ${x.inStock === false ? 'line-through opacity-60' : ''}`}>
+                {x.colorName}{x.pricePaise && x.pricePaise !== product.pricePaise ? ` · ${formatPaise(x.pricePaise)}` : ''}
+              </button>
             ))}
           </div>
-        </fieldset>
+        </fieldset>}
 
         <div className="mt-8 flex flex-wrap items-center gap-3">
-          <Stepper value={qty} min={1} max={max} onChange={setQty} label="Quantity" />
-          <button type="button" className="btn-primary flex-1 py-3.5" disabled={!open || pending || soldOut} onClick={() => add(v.sku, qty)}>
+          <Stepper value={qty} min={minQty} max={max} onChange={setQty} label="Quantity" />
+          <button type="button" className="btn-primary flex-1 py-3.5" disabled={!open || pending || soldOut} onClick={() => add(product.slug, v.sku, qty)}>
             {!open ? 'Ordering opens soon' : soldOut ? 'Sold out in this colour' : pending ? 'Adding…' : 'Add to bag'}
           </button>
           <button type="button" onClick={() => toggle(product.slug)} aria-pressed={has(product.slug)}
@@ -94,8 +110,12 @@ export function ProductDetail({ product, initialSku }: { product: Product; initi
             <HeartIcon filled={has(product.slug)} />
           </button>
         </div>
+        {/* LEGACY (disabled 2026-12-23):
         <p className="mt-2 text-xs text-muted">{!open ? 'This is a catalogue preview — save this style to your wishlist and check back soon. ' : ''}Up to {max} per order for retail. Stock is confirmed when you add to bag and again at checkout.</p>
+        */}
+        <p className="mt-2 text-xs text-muted">Add to your bag, then tap “Order now”. Your order goes straight to Era Wovens by email and WhatsApp, and we confirm availability, shipping and payment with you.</p>
 
+        {/* LEGACY (disabled 2026-12-23): separate bulk-order panel for the backend bulk bag.
         {product.bulkEligible && product.bulkPricePaise ? (
           <section className="mt-8 rounded-[20px] border border-gold/50 bg-gradient-to-br from-white to-ivory-deep p-6" aria-labelledby="bulk-h">
             <h2 id="bulk-h" className="font-display text-2xl text-plum">Ordering for a group?</h2>
@@ -110,10 +130,12 @@ export function ProductDetail({ product, initialSku }: { product: Product; initi
             </div>
           </section>
         ) : null}
+        */}
 
         <div className="mt-8 flex items-start gap-3 rounded-xl bg-ivory-deep px-4 py-3.5 text-sm">
           <TruckIcon className="mt-0.5 shrink-0 text-gold-deep" />
-          <p>Free shipping on orders over ₹2,999. Cash on delivery available on eligible PIN codes and order values.</p>
+          {/* LEGACY (disabled 2026-12-23): <p>Free shipping on orders over ₹2,999. Cash on delivery available on eligible PIN codes and order values.</p> */}
+          <p>Order online in a minute — we call or WhatsApp you to confirm availability, delivery charges and payment before dispatch.</p>
         </div>
 
         <div className="mt-8 divide-y divide-line border-y border-line">
@@ -136,9 +158,9 @@ export function ProductDetail({ product, initialSku }: { product: Product; initi
       <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-line bg-ivory/95 px-4 py-3 backdrop-blur lg:hidden">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{product.name}</p>
-          <p className="text-sm text-plum">{formatPaise(product.pricePaise)} · {v.colorName}</p>
+          <p className="text-sm text-plum">{formatPaise(unitPrice)}{v.colorName && hasSwatches ? ` · ${v.colorName}` : ''}</p>
         </div>
-        <button type="button" className="btn-primary px-5" disabled={!open || pending || soldOut} onClick={() => add(v.sku, qty)}>
+        <button type="button" className="btn-primary px-5" disabled={!open || pending || soldOut} onClick={() => add(product.slug, v.sku, qty)}>
           {!open ? 'Opening soon' : soldOut ? 'Sold out' : 'Add to bag'}
         </button>
       </div>
