@@ -82,6 +82,8 @@ Set these in the Vercel project (Settings → Environment Variables, Production 
 | `OWNER_UPI_ID` | `erawovens@okaxis` | UPI ID that receives online payments. Online payment is offered only when set. Prefer a **business/merchant** UPI ID — some apps limit pay-links to personal IDs |
 | `OWNER_UPI_NAME` | `Era Wovens` | Optional payee name shown in the UPI app |
 | `DELIVERY_CHARGE_RUPEES` | `50` | Optional flat delivery charge per order (default ₹50) |
+| `BUSINESS_ADDRESS` | `12 Market Road, Chennai 600001` | Optional; shown on Contact and policy pages |
+| `GRIEVANCE_OFFICER` | `A. Kumar` | Optional; named grievance officer shown on Contact, Terms and Privacy (expected under the Consumer Protection (E-Commerce) Rules, 2020) |
 
 **Payment.** After the delivery details the customer chooses **UPI** or **Cash on delivery**; a flat delivery charge (default ₹50) is added to every order. *COD*: the order email is sent and WhatsApp opens with the order. *UPI*: the order email is sent, then (on phones) the UPI app opens with the exact total and the order reference as the note; on computers a QR code and the UPI ID are shown. After paying, the customer taps **I've paid — send on WhatsApp**, which sends the order plus their UPI transaction ID (UTR). UPI pay-links cannot confirm payment automatically — check the amount and UTR in your bank/UPI app before dispatch.
 
@@ -96,6 +98,8 @@ node scripts/import-shopify-collection.mjs products.json --min 1   # --min = def
 ```
 
 This writes the catalogue (names, per-option prices, descriptions, colours, minimums) and downloads up to 3 photos per saree into `apps/storefront/public/products/`. Compare-at/MRP prices are not shown.
+
+**Policies.** `/policies/terms` (Terms of Service), `/policies/privacy` (Privacy Policy), `/policies/security`, `/policies/shipping` and `/policies/returns` describe this ordering flow. Contact details on them come from the variables above. Have them reviewed by a legal adviser for your business.
 
 **Legacy code.** The earlier backend checkout (cart-service, server quotes, COD, Razorpay test payments, order tracking, catalogue-preview mode) is kept in the storefront source **commented out** under `LEGACY (disabled 2026-12-23)` headers, and the Java services under `services/` are unchanged but no longer used by the site. Each block says how to restore it.
 

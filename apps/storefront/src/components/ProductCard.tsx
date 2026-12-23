@@ -46,7 +46,7 @@ export function ProductCard({ product, bulkContext = false }: { product: Product
       </div>
 
       <div className="mt-4 flex flex-1 flex-col">
-        <p className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-muted">{product.fabric} · {product.craft}</p>
+        <p className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-muted">{product.fabric}</p>
         <h3 id={`p-${product.slug}`} className="mt-1 font-display text-[1.35rem] leading-snug text-charcoal">
           <Link href={href} className="hover:text-plum">{product.name}</Link>
         </h3>

@@ -111,7 +111,7 @@ for (const sp of shopifyProducts) {
   const om = orderMinimumOf(text);
   if (om) orderMinimums.add(om);
   const colSlug = slugify(typeName).slice(0, 70) || 'sarees';
-  if (!collections.has(colSlug)) collections.set(colSlug, { slug: colSlug, name: typeName, description: `${typeName} from our bulk-order range.`, bulk: false });
+  if (!collections.has(colSlug)) collections.set(colSlug, { slug: colSlug, name: typeName, description: 'Lightweight, easy-care sarees for staff uniforms, functions, daily wear and gifting.', bulk: false });
 
   const productColour = colourOf(title);
   const mappedVariants = variants.map((v) => {

@@ -6,7 +6,6 @@ export function Badges({ product, className = '' }: { product: Product; classNam
   if (product.inStock === false) items.push({ label: 'Sold out', tone: 'bg-charcoal text-ivory' });
   if (product.isNew) items.push({ label: 'New', tone: 'bg-plum text-ivory' });
   if (/hand/i.test(product.craft)) items.push({ label: product.craft.includes('Block') ? 'Block printed' : 'Handwoven', tone: 'bg-ivory/95 text-plum ring-1 ring-line' });
-  if (product.bulkEligible) items.push({ label: 'Bulk', tone: 'bg-gold text-charcoal' });
   if (!items.length) return null;
   return (
     <ul className={`flex flex-wrap gap-1.5 ${className}`} aria-label="Product highlights">

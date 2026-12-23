@@ -13,11 +13,13 @@ export const metadata: Metadata = { title: 'FAQ' };
 //   ['Can I change or cancel my order?', 'Contact us as soon as possible with your order number. Orders that have not yet shipped can usually be cancelled.'],
 // ];
 const QA: [string, string][] = [
-  ['How do I place an order?', 'Add sarees to your bag, tap “Order now” and enter your delivery details. Your order reaches Era Wovens instantly by email, and WhatsApp opens with your order typed out — just press Send.'],
-  ['How do I pay?', 'Choose at checkout: pay online with any UPI app (Google Pay, PhonePe, Paytm…) — the amount is filled in for you — or pay in cash on delivery. Delivery is a flat ₹50 per order. If you pay by UPI, send us the confirmation on WhatsApp so we can dispatch quickly.'],
-  ['Is there a minimum quantity?', 'Some bulk styles have a minimum number of pieces; it is shown on the product page and in your bag. You can mix styles in one order.'],
-  ['What will I pay in total?', 'The price shown per saree × quantity, plus a flat ₹50 delivery charge per order. Your total is shown before you place the order.'],
-  ['Can I change or cancel my order?', 'Yes — just reply on the same WhatsApp chat with your order reference (it starts with ERA-) before we dispatch.'],
+  ['How do I place an order?', 'Add sarees to your bag, tap “Order now”, enter your delivery details and choose UPI or cash on delivery. Your order reaches us instantly by email and WhatsApp.'],
+  ['Is there a minimum order?', 'Yes — 10 sarees per order. You can mix any designs and colours.'],
+  ['What will I pay in total?', 'The price per saree × quantity, plus a flat ₹50 delivery charge per order. You see the total before you place the order.'],
+  ['How do I pay?', 'Pay online with any UPI app (Google Pay, PhonePe, Paytm…) — the amount is filled in for you — or pay in cash when your sarees arrive. If you pay by UPI, tap “I’ve paid — send on WhatsApp” so we can dispatch quickly.'],
+  ['When will my order arrive?', 'Ready-stock designs are dispatched within 2–5 business days; designs made to order within about 20 days. We share tracking details on WhatsApp.'],
+  ['Can I change or cancel my order?', 'Yes, before it is dispatched — message us on WhatsApp with your order reference (it starts with ERA-).'],
+  ['What if something arrives damaged?', 'Message us within 48 hours of delivery with photos and we’ll replace or refund it. See our Returns & Refunds policy.'],
 ];
 
 export default function Faq() {

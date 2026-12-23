@@ -4,7 +4,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { Collection } from '@/lib/types';
 import { BagIcon, CloseIcon, HeartIcon, MenuIcon, SearchIcon } from './Icons';
-import { ProductArt } from './ProductArt';
+import Image from 'next/image';
+import badge from '../../public/brand/era-wovens-badge.png';
 import { useCartSummary, useWishlist } from './Providers';
 
 const FEATURE_ART: Record<string, { motif: 'temple' | 'jaal' | 'checks' | 'floral' | 'stripes'; base: string; accent: string }> = {
@@ -38,7 +39,8 @@ export function HeaderClient({ collections }: { collections: Collection[] }) {
     const q = String(new FormData(e.currentTarget).get('q') ?? '').trim();
     if (q) router.push(`/search?q=${encodeURIComponent(q)}`);
   };
-  const art = FEATURE_ART[hovered] ?? FEATURE_ART['kanjivaram-silks']!;
+  // LEGACY (disabled 2026-12-23): const art = FEATURE_ART[hovered] ?? FEATURE_ART['kanjivaram-silks']!;
+  void FEATURE_ART;
   const regular = collections.filter((c) => !c.bulk);
 
   return (
@@ -68,21 +70,22 @@ export function HeaderClient({ collections }: { collections: Collection[] }) {
                 </ul>
               </div>
               <div className="overflow-hidden rounded-xl">
-                <ProductArt uid={`mega-${hovered}`} {...art} className="aspect-[4/5] w-full" title="" />
+                {/* LEGACY (disabled 2026-12-23): drawn sample-collection art. <ProductArt uid={`mega-${hovered}`} {...art} className="aspect-[4/5] w-full" title="" /> */}
+                <div className="flex aspect-[4/5] w-full items-center justify-center bg-plum p-6"><Image src={badge} alt="" width={200} height={200} /></div>
               </div>
             </div>
           </div>
         </div>
         <Link href="/bulk-orders" className="btn-ghost px-4 py-2">Bulk orders</Link>
-        <Link href="/collections/all?sort=newest" className="btn-ghost px-4 py-2">New in</Link>
-        <Link href="/about" className="btn-ghost px-4 py-2">Our craft</Link>
+        <Link href="/#how-to-order" className="btn-ghost px-4 py-2">How to order</Link>
+        <Link href="/contact" className="btn-ghost px-4 py-2">Contact</Link>
       </nav>
 
       <form role="search" onSubmit={onSearch} className="ml-auto hidden md:block">
         <label htmlFor="site-search" className="sr-only">Search sarees</label>
         <div className="relative">
           <SearchIcon className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" width={18} height={18} />
-          <input id="site-search" name="q" type="search" maxLength={100} placeholder="Search silk, cotton, maroon…"
+          <input id="site-search" name="q" type="search" maxLength={100} placeholder="Search sarees"
             className="w-56 rounded-full border border-line bg-white/80 py-2 pl-9 pr-4 text-sm focus:w-72 focus:border-plum focus:outline-none transition-all duration-300" />
         </div>
       </form>
@@ -124,7 +127,7 @@ export function HeaderClient({ collections }: { collections: Collection[] }) {
             ))}
             <li><Link className="block rounded-lg px-3 py-3 font-display text-xl text-plum hover:bg-ivory-deep" href="/bulk-orders">Bulk orders</Link></li>
             <li className="zari-rule my-3" aria-hidden />
-            {[['/collections/all', 'All sarees'], ['/cart', 'My bag'], /* LEGACY (disabled 2026-12-23): ['/orders', 'My orders'], ['/track', 'Track an order'], */ ['/about', 'Our craft'], ['/faq', 'Help & FAQ'], ['/contact', 'Contact']].map(([href, label]) => (
+            {[['/collections/all', 'All sarees'], ['/cart', 'My bag'], /* LEGACY (disabled 2026-12-23): ['/orders', 'My orders'], ['/track', 'Track an order'], */ ['/#how-to-order', 'How to order'], ['/faq', 'Help & FAQ'], ['/contact', 'Contact'], ['/about', 'About us']].map(([href, label]) => (
               <li key={href}><Link className="block rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-ivory-deep" href={href!}>{label}</Link></li>
             ))}
           </ul>

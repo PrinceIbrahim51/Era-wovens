@@ -62,7 +62,6 @@ export function ProductDetail({ product, initialSku, orderMinimum = 1 }: { produ
             </button>
           ))}
         </div>}
-        {!photos.length && <p className="mt-3 text-xs text-muted">Illustrative artwork generated from the weave and colourway. Product photography to follow.</p>}
       </div>
 
       {/* Details */}
@@ -72,10 +71,10 @@ export function ProductDetail({ product, initialSku, orderMinimum = 1 }: { produ
         <h1 className="mt-2 font-display text-4xl leading-tight text-plum sm:text-5xl">{product.name}</h1>
         <p className="mt-4 text-2xl font-semibold text-charcoal">{formatPaise(unitPrice)}<span className="text-base font-normal text-muted"> / piece</span></p>
         {/* LEGACY (disabled 2026-12-23): <p className="text-sm text-muted">Inclusive of GST. Shipping calculated at checkout.</p> */}
-        <p className="text-sm text-muted">{minQty > 1 ? `Minimum ${minQty} pieces of this design. ` : ''}{orderMinimum > 1 ? `Minimum order ${orderMinimum} sarees — mix any designs and colours. ` : ''}₹50 delivery per order. Pay by UPI or cash on delivery.</p>
+        <p className="text-sm text-muted">{minQty > 1 ? `Minimum ${minQty} pieces of this design. ` : ''}{orderMinimum > 1 ? `Minimum order ${orderMinimum} sarees — mix any designs and colours.` : ''}</p>
 
-        <dl className="mt-6 grid grid-cols-3 gap-3 text-sm">
-          {[['Fabric', product.fabric], ['Craft', product.craft], ['Occasion', product.occasion]].map(([k, val]) => (
+        <dl className="mt-6 grid grid-cols-2 gap-3 text-sm">
+          {[['Fabric', product.fabric], ['Occasion', product.occasion]].map(([k, val]) => (
             <div key={k} className="rounded-xl border border-line bg-white/60 px-3 py-2.5"><dt className="text-xs text-muted">{k}</dt><dd className="font-medium">{val}</dd></div>
           ))}
         </dl>
@@ -113,7 +112,6 @@ export function ProductDetail({ product, initialSku, orderMinimum = 1 }: { produ
         {/* LEGACY (disabled 2026-12-23):
         <p className="mt-2 text-xs text-muted">{!open ? 'This is a catalogue preview — save this style to your wishlist and check back soon. ' : ''}Up to {max} per order for retail. Stock is confirmed when you add to bag and again at checkout.</p>
         */}
-        <p className="mt-2 text-xs text-muted">Add to your bag, then tap “Order now”. Your order goes straight to Era Wovens by email and WhatsApp, and we confirm availability, shipping and payment with you.</p>
 
         {/* LEGACY (disabled 2026-12-23): separate bulk-order panel for the backend bulk bag.
         {product.bulkEligible && product.bulkPricePaise ? (
@@ -141,8 +139,7 @@ export function ProductDetail({ product, initialSku, orderMinimum = 1 }: { produ
         <div className="mt-8 divide-y divide-line border-y border-line">
           {[
             ['Description', product.description ?? ''],
-            ['Care', 'Dry clean recommended for silks and zari. Handloom cottons and linens: gentle cold hand wash, dry in shade. Store folded in muslin; refold periodically.'],
-            ['Shipping & returns', 'Dispatched in 2–4 working days. Returns accepted within 7 days of delivery on unworn items with tags. See our returns policy for details.'],
+            ['Delivery & returns', 'Flat ₹50 delivery per order. Ready-stock designs are dispatched within 2–5 business days; designs made to order within about 20 days.\nIf anything arrives damaged or wrong, message us within 48 hours of delivery and we’ll replace or refund it.'],
           ].map(([title, body], i) => (
             <details key={title} open={i === 0} className="group py-4">
               <summary className="flex cursor-pointer list-none items-center justify-between font-semibold">
