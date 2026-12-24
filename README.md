@@ -82,8 +82,11 @@ Set these in the Vercel project (Settings → Environment Variables, Production 
 | `OWNER_UPI_ID` | `erawovens@okaxis` | UPI ID that receives online payments. Online payment is offered only when set. Prefer a **business/merchant** UPI ID — some apps limit pay-links to personal IDs |
 | `OWNER_UPI_NAME` | `Era Wovens` | Optional payee name shown in the UPI app |
 | `DELIVERY_CHARGE_RUPEES` | `50` | Optional flat delivery charge per order (default ₹50) |
+| `ORDER_LINK_SECRET` | random 40+ characters | Signs the printable shipping-label links (keep secret; changing it invalidates old label links) |
 | `BUSINESS_ADDRESS` | `12 Market Road, Chennai 600001` | Optional; shown on Contact and policy pages |
 | `GRIEVANCE_OFFICER` | `A. Kumar` | Optional; named grievance officer shown on Contact, Terms and Privacy (expected under the Consumer Protection (E-Commerce) Rules, 2020) |
+
+**Shipping label (PDF).** Every order email and WhatsApp message starts with a "Shipping label (PDF)" link. It opens an A4 label to print and paste on the parcel: a QR code at the top (order ID, customer, phone, PIN, pieces, total, payment), the order ID, ship-to name/address/phone/email, items with supplier codes, totals and notes. There is no order database — the link itself carries the order, compressed and signed with `ORDER_LINK_SECRET`, so it can't be altered.
 
 **Payment.** After the delivery details the customer chooses **UPI** or **Cash on delivery**; a flat delivery charge (default ₹50) is added to every order. *COD*: the order email is sent and WhatsApp opens with the order. *UPI*: the order email is sent, then (on phones) the UPI app opens with the exact total and the order reference as the note; on computers a QR code and the UPI ID are shown. After paying, the customer taps **I've paid — send on WhatsApp**, which sends the order plus their UPI transaction ID (UTR). UPI pay-links cannot confirm payment automatically — check the amount and UTR in your bank/UPI app before dispatch.
 
