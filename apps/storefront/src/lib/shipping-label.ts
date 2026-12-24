@@ -1,5 +1,8 @@
 import 'server-only';
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { get as blobGet, put as blobPut } from '@vercel/blob';
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
 import { PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from 'pdf-lib';
 import QRCode from 'qrcode';
@@ -27,7 +30,7 @@ const secret = () => {
 };
 const sign = (payload: string, key: string) => createHmac('sha256', key).update(payload).digest('base64url').slice(0, 32);
 
-export function labelUrl(origin: string, o: OrderSummary): string | null {
+function pack(o: OrderSummary): { d: string; s: string } | null {
   const key = secret();
   if (!key) return null;
   const packed: Packed = {
@@ -36,7 +39,65 @@ export function labelUrl(origin: string, o: OrderSummary): string | null {
     l: o.lines.map((l) => [l.sku, l.name, l.variant, l.quantity, l.unitPricePaise, l.lineTotalPaise]),
   };
   const d = deflateRawSync(Buffer.from(JSON.stringify(packed)), { level: 9 }).toString('base64url');
-  return `${origin}/api/store/label/${encodeURIComponent(o.reference)}.pdf?d=${d}&s=${sign(d, key)}`;
+  return { d, s: sign(d, key) };
+}
+
+/** Long self-contained label link (fallback when no label store is available). */
+export function labelUrl(origin: string, o: OrderSummary): string | null {
+  const p = pack(o);
+  return p ? `${origin}/api/store/label/${encodeURIComponent(o.reference)}.pdf?d=${p.d}&s=${p.s}` : null;
+}
+
+// ---------------------------------------------------------------- short links
+// The signed order is saved in a private Vercel Blob store (BLOB_READ_WRITE_TOKEN) under
+// labels/<reference>-<random key>.json, so messages can carry a short link: <origin>/o/<id>.
+// LABEL_STORE_DIR (a local folder) replaces Blob for local development and tests.
+const SHORT_ID = /^ERA-\d{6}-[0-9A-F]{6}-[A-Za-z0-9_-]{10}$/;
+
+async function storeWrite(id: string, body: string) {
+  const dir = process.env.LABEL_STORE_DIR;
+  if (dir) {
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, `${id}.json`), body);
+    return;
+  }
+  await blobPut(`labels/${id}.json`, body, { access: 'private', addRandomSuffix: false, contentType: 'application/json' });
+}
+
+async function storeRead(id: string): Promise<string | null> {
+  const dir = process.env.LABEL_STORE_DIR;
+  if (dir) return readFile(join(dir, `${id}.json`), 'utf8').catch(() => null);
+  const res = await blobGet(`labels/${id}.json`, { access: 'private' });
+  if (!res || res.statusCode !== 200) return null;
+  return new Response(res.stream).text();
+}
+
+/** Saves the signed order and returns a short label link, or null if no store is configured or it fails. */
+export async function shortLabelUrl(origin: string, o: OrderSummary): Promise<string | null> {
+  if (!process.env.LABEL_STORE_DIR && !process.env.BLOB_READ_WRITE_TOKEN) return null;
+  const p = pack(o);
+  if (!p) return null;
+  const id = `${o.reference}-${randomBytes(8).toString('base64url').slice(0, 10)}`;
+  try {
+    await storeWrite(id, JSON.stringify(p));
+    return `${origin}/o/${id}`;
+  } catch (e) {
+    console.error(`Label store write failed for ${o.reference}: ${(e as Error).message}`);
+    return null;
+  }
+}
+
+export async function readShortLabel(id: string): Promise<OrderSummary | null> {
+  if (!SHORT_ID.test(id)) return null;
+  try {
+    const raw = await storeRead(id);
+    if (!raw) return null;
+    const { d, s } = JSON.parse(raw) as { d?: string; s?: string };
+    return typeof d === 'string' && typeof s === 'string' ? readLabelLink(d, s) : null;
+  } catch (e) {
+    console.error(`Label store read failed for ${id}: ${(e as Error).message}`);
+    return null;
+  }
 }
 
 export function readLabelLink(d: string, s: string): OrderSummary | null {

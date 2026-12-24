@@ -80,13 +80,13 @@ const POLICIES: Record<string, Policy> = {
       <ul>
         <li><strong>Email delivery:</strong> your order is emailed to us through FormSubmit (formsubmit.co).</li>
         <li><strong>WhatsApp:</strong> when you send your order or payment confirmation on WhatsApp, it is handled under WhatsApp’s own privacy policy.</li>
-        <li><strong>Hosting:</strong> the website runs on Vercel.</li>
+        <li><strong>Hosting and storage:</strong> the website runs on Vercel, which also privately stores the order details behind each order-PDF link.</li>
         <li><strong>Courier partners:</strong> your name, phone and address, to deliver your parcel.</li>
         <li>Authorities, where the law requires it.</li>
       </ul>
 
       <h2>Shipping labels</h2>
-      <p>Each order message includes a private link to a printable shipping label (PDF) with your name, address, phone and order details, so we can pack and ship your parcel. The link is signed so it can’t be altered, and it is only shared between you and us.</p>
+      <p>Each order message includes a private link to a printable order PDF with your name, address, phone and order details, so we can pack and ship your parcel. To keep that link short, the order details are stored in private storage on our hosting provider (Vercel); the link contains a random key, is signed so it can’t be altered, and is only shared between you and us.</p>
 
       <h2>Stored on your device</h2>
       <p>Your bag and wishlist are saved in your own browser (local storage) so they are still there when you come back. They are not sent to us until you place an order. We do not use advertising or tracking cookies. You can clear them at any time by clearing your browser’s site data.</p>

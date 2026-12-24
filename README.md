@@ -82,6 +82,7 @@ Set these in the Vercel project (Settings → Environment Variables, Production 
 | `OWNER_UPI_ID` | `erawovens@okaxis` | UPI ID that receives online payments. Online payment is offered only when set. Prefer a **business/merchant** UPI ID — some apps limit pay-links to personal IDs |
 | `OWNER_UPI_NAME` | `Era Wovens` | Optional payee name shown in the UPI app |
 | `DELIVERY_CHARGE_RUPEES` | `50` | Optional flat delivery charge per order (default ₹50) |
+| `BLOB_READ_WRITE_TOKEN` | set by Vercel | Private Vercel Blob store `era-wovens-orders`; enables short order-PDF links (`/o/<order>-<key>`). Without it, messages fall back to the long self-contained link |
 | `ORDER_LINK_SECRET` | random 40+ characters | Signs the printable shipping-label links (keep secret; changing it invalidates old label links) |
 | `BUSINESS_ADDRESS` | `12 Market Road, Chennai 600001` | Optional; shown on Contact and policy pages |
 | `GRIEVANCE_OFFICER` | `A. Kumar` | Optional; named grievance officer shown on Contact, Terms and Privacy (expected under the Consumer Protection (E-Commerce) Rules, 2020) |

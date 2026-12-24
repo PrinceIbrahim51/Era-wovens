@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
 import { emailOwner, formsubmitRelay, orderText, ownerConfig, whatsappUrl, type Customer, type OrderSummary, type PricedLine } from '@/lib/order-notify';
 import { findSku, orderMinimumUnits } from '@/lib/static-catalog';
-import { labelUrl } from '@/lib/shipping-label';
+import { labelUrl, shortLabelUrl } from '@/lib/shipping-label';
 import { deliveryChargePaise, paymentMethods, upiPayment, type PaymentMethod } from '@/lib/store-settings';
 
 /**
@@ -121,7 +121,7 @@ export async function POST(req: NextRequest) {
     customer,
   };
   order.totalPaise = order.subtotalPaise + order.deliveryPaise;
-  order.labelUrl = labelUrl(base, order);
+  order.labelUrl = (await shortLabelUrl(base, order)) ?? labelUrl(base, order);
 
   over(placed, ip, 5, true);
   // Resend (server-side) only if a key is configured; otherwise the browser relays via FormSubmit.

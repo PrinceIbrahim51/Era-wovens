@@ -41,7 +41,6 @@ export function orderText(o: OrderSummary): string {
   const lines = o.lines.map((l, i) => `${i + 1}. ${l.name}${l.variant ? ` (${l.variant})` : ''} [${l.sku}] × ${l.quantity} @ ${formatPaise(l.unitPricePaise)} = ${formatPaise(l.lineTotalPaise)}`);
   return [
     `🧵 New order ${o.reference} — Era Wovens`,
-    ...(o.labelUrl ? ['', `📄 Shipping label (PDF): ${o.labelUrl}`] : []),
     '',
     ...lines,
     '',
@@ -56,6 +55,7 @@ export function orderText(o: OrderSummary): string {
     ...(c.email ? [`Email: ${c.email}`] : []),
     `Address: ${c.address}, ${c.city}, ${c.state} ${c.pincode}`,
     ...(c.notes ? ['', `Notes: ${c.notes}`] : []),
+    ...(o.labelUrl ? ['', '📄 Please find the order PDF invoice:', o.labelUrl] : []),
   ].join('\n');
 }
 
@@ -70,7 +70,7 @@ function orderHtml(o: OrderSummary): string {
   const rows = o.lines.map((l) => `<tr><td style="padding:6px 8px;border-bottom:1px solid #eee"><a href="${esc(l.url)}">${esc(l.name)}</a>${l.variant ? `<br><small>${esc(l.variant)}</small>` : ''}<br><small style="color:#777">SKU ${esc(l.sku)}</small></td><td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:center">${l.quantity}</td><td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:right">${esc(formatPaise(l.unitPricePaise))}</td><td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:right">${esc(formatPaise(l.lineTotalPaise))}</td></tr>`).join('');
   return `<div style="font-family:Arial,sans-serif;color:#242124;max-width:640px">
 <h2 style="color:#352433;margin:0 0 4px">New order ${esc(o.reference)}</h2>
-${o.labelUrl ? `<p><a href="${esc(o.labelUrl)}" style="display:inline-block;background:#352433;color:#fff;padding:8px 14px;border-radius:6px;text-decoration:none">📄 Open printable shipping label (PDF)</a></p>` : ''}
+${o.labelUrl ? `<p><a href="${esc(o.labelUrl)}" style="display:inline-block;background:#352433;color:#fff;padding:8px 14px;border-radius:6px;text-decoration:none">📄 Please find the order PDF invoice</a></p>` : ''}
 <p style="color:#777;margin:0 0 16px">Placed ${esc(new Date(o.placedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }))} IST via the Era Wovens website</p>
 <table style="border-collapse:collapse;width:100%;font-size:14px"><thead><tr style="background:#f8f5ef"><th style="text-align:left;padding:6px 8px">Saree</th><th style="padding:6px 8px">Qty</th><th style="text-align:right;padding:6px 8px">Price</th><th style="text-align:right;padding:6px 8px">Total</th></tr></thead><tbody>${rows}</tbody></table>
 <p style="font-size:15px">${o.units} pieces · Subtotal ${esc(formatPaise(o.subtotalPaise))} · Delivery ${esc(formatPaise(o.deliveryPaise))}<br><strong>Total ${esc(formatPaise(o.totalPaise))}</strong><br>Payment: <strong>${esc(paymentLabel(o))}</strong></p>
@@ -95,7 +95,7 @@ export function formsubmitRelay(o: OrderSummary) {
       _captcha: 'false',
       ...(c.email ? { _replyto: c.email } : {}),
       'Order reference': o.reference,
-      ...(o.labelUrl ? { 'Shipping label (PDF)': o.labelUrl } : {}),
+      ...(o.labelUrl ? { 'Order PDF invoice': o.labelUrl } : {}),
       Sarees: o.lines.map((l, i) => `${i + 1}. ${l.name}${l.variant ? ` (${l.variant})` : ''} [${l.sku}] × ${l.quantity} @ ${formatPaise(l.unitPricePaise)} = ${formatPaise(l.lineTotalPaise)}`).join('\n'),
       'Total pieces': String(o.units),
       Subtotal: formatPaise(o.subtotalPaise),
