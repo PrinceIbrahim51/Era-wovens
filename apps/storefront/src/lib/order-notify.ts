@@ -82,13 +82,37 @@ ${c.notes ? `<h3 style="color:#352433;margin-bottom:4px">Notes</h3><p style="mar
 
 export type EmailStatus = 'sent' | 'not_configured' | 'failed' | 'relay';
 
-/** FormSubmit request the customer's browser sends to email the order to the owner. */
+/**
+ * Sends the FormSubmit email from our server, so the customer's network (some Indian mobile networks
+ * can't resolve formsubmit.co) doesn't matter. FormSubmit identifies the form by the page it came from,
+ * so the order page is given as Referer/Origin.
+ */
+export async function formsubmitFromServer(relay: NonNullable<ReturnType<typeof formsubmitRelay>>, origin: string): Promise<'sent' | 'failed'> {
+  try {
+    const res = await fetch(relay.endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', Referer: `${origin}/order`, Origin: origin },
+      body: JSON.stringify(relay.fields),
+      signal: AbortSignal.timeout(10_000),
+    });
+    const body = (await res.json().catch(() => ({}))) as { success?: string | boolean; message?: string };
+    if (res.ok && String(body.success) === 'true') return 'sent';
+    console.warn(`FormSubmit (server) did not accept the order email: HTTP ${res.status} ${String(body.message ?? '').slice(0, 160)}`);
+    return 'failed';
+  } catch (e) {
+    console.warn(`FormSubmit (server) request failed: ${(e as Error).message}`);
+    return 'failed';
+  }
+}
+
+/** FormSubmit request that sends the order email (from our server first; the customer's browser is the fallback). */
 export function formsubmitRelay(o: OrderSummary) {
   const target = ownerConfig().formsubmitTarget;
   if (!target) return null;
   const c = o.customer;
   return {
-    endpoint: `https://formsubmit.co/ajax/${encodeURIComponent(target)}`,
+    // FORMSUBMIT_BASE_URL exists only so tests can point at a local stub.
+    endpoint: `${process.env.FORMSUBMIT_BASE_URL || 'https://formsubmit.co'}/ajax/${encodeURIComponent(target)}`,
     fields: {
       _subject: `New order ${o.reference} — ${o.units} sarees, ${formatPaise(o.totalPaise)} — ${o.paymentMethod === 'COD' ? 'Cash on delivery' : 'UPI'} — ${c.name}`,
       _template: 'table',

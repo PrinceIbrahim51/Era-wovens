@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
-import { emailOwner, formsubmitRelay, orderText, ownerConfig, whatsappUrl, type Customer, type OrderSummary, type PricedLine } from '@/lib/order-notify';
+import { emailOwner, formsubmitFromServer, formsubmitRelay, orderText, ownerConfig, whatsappUrl, type Customer, type OrderSummary, type PricedLine } from '@/lib/order-notify';
 import { findSku, orderMinimumUnits } from '@/lib/static-catalog';
 import { labelUrl, shortLabelUrl } from '@/lib/shipping-label';
 import { deliveryChargePaise, paymentMethods, upiPayment, type PaymentMethod } from '@/lib/store-settings';
@@ -125,8 +125,14 @@ export async function POST(req: NextRequest) {
 
   over(placed, ip, 5, true);
   // Resend (server-side) only if a key is configured; otherwise the browser relays via FormSubmit.
-  const relay = cfg.resendKey ? null : formsubmitRelay(order);
-  const emailStatus = cfg.resendKey ? await emailOwner(order) : relay ? 'relay' : 'not_configured';
+  // Email: Resend if configured; otherwise FormSubmit sent from this server, and only if that fails is the
+  // request handed to the customer's browser to try (relay).
+  let relay = cfg.resendKey ? null : formsubmitRelay(order);
+  let emailStatus: 'sent' | 'failed' | 'relay' | 'not_configured';
+  if (cfg.resendKey) emailStatus = await emailOwner(order);
+  else if (!relay) emailStatus = 'not_configured';
+  else if ((await formsubmitFromServer(relay, base)) === 'sent') { emailStatus = 'sent'; relay = null; }
+  else emailStatus = 'relay';
   const text = orderText(order);
   const upi = paymentMethod === 'UPI' ? await upiPayment(order.totalPaise, order.reference) : null;
   console.info(`Order ${order.reference}: ${order.units} pcs, ${paymentMethod}, email=${emailStatus}, whatsapp=${cfg.whatsapp ? 'link' : 'not_configured'}`);
